@@ -9,6 +9,7 @@ import ComprasPage from "./pages/ComprasPage";
 import ContabilidadPage from "./pages/ContabilidadPage";
 import DashboardPage from "./pages/DashboardPage";
 import EmpleadosPage from "./pages/EmpleadosPage";
+import EtiquetasPage from "./pages/EtiquetasPage";
 import GastosPage from "./pages/GastosPage";
 import GestiPage from "./pages/GestiPage";
 import InventarioPage from "./pages/InventarioPage";
@@ -16,6 +17,7 @@ import LoginPage from "./pages/LoginPage";
 import OrganizacionPage from "./pages/OrganizacionPage";
 import PromocionesPage from "./pages/PromocionesPage";
 import ProveedoresPage from "./pages/ProveedoresPage";
+import RecepcionesPage from "./pages/RecepcionesPage";
 import RentabilidadPage from "./pages/RentabilidadPage";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
 import VendedoresPage from "./pages/VendedoresPage";
@@ -84,12 +86,14 @@ function AppRoutes() {
       {/* Ventas */}
       <Route path="/ventas"     element={<ModuloRoute modulo="ventas"><VentasPage /></ModuloRoute>} />
       <Route path="/inventario" element={<ModuloRoute modulo={["ventas", "contabilidad"]}><InventarioPage /></ModuloRoute>} />
+      <Route path="/etiquetas"  element={<AdminRoute><EtiquetasPage /></AdminRoute>} />
       <Route path="/clientes"   element={<ModuloRoute modulo={["ventas", "contabilidad"]}><ClientesPage /></ModuloRoute>} />
 
       {/* Contabilidad */}
       <Route path="/contabilidad" element={<ModuloRoute modulo="contabilidad"><ContabilidadPage /></ModuloRoute>} />
       <Route path="/gastos"       element={<ModuloRoute modulo="contabilidad"><GastosPage /></ModuloRoute>} />
       <Route path="/compras"      element={<ModuloRoute modulo="contabilidad"><ComprasPage /></ModuloRoute>} />
+      <Route path="/recepciones"  element={<ModuloRoute modulo="contabilidad"><RecepcionesPage /></ModuloRoute>} />
       <Route path="/proveedores"  element={<ModuloRoute modulo="contabilidad"><ProveedoresPage /></ModuloRoute>} />
       <Route path="/rentabilidad" element={<ModuloRoute modulo="contabilidad"><RentabilidadPage /></ModuloRoute>} />
 

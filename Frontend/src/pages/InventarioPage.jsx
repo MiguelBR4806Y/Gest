@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
-  FileDown, FileUp, History, Package, PackagePlus, Pencil, Plus, Search, Tag, Trash2,
+  Barcode, CheckSquare, FileDown, FileUp, History, Package, PackagePlus, Pencil, Plus,
+  Search, Square, Tag, Trash2, Truck,
 } from "lucide-react";
 
 import Modal, { ConfirmDialog } from "../components/Modal";
 import { Button, IconButton } from "../components/ui/Button";
 import { Card, EmptyState, StatCard } from "../components/ui/Card";
-import { Field, Input, Select } from "../components/ui/Field";
+import { Field, Input, Select, Textarea } from "../components/ui/Field";
 import { TableSkeleton } from "../components/ui/Feedback";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
@@ -15,6 +17,7 @@ import { api, formatHora, fmtMoney, fmtMoneyUSD } from "../lib/api";
 
 const VACIO = {
   nombre: "",
+  descripcion: "",
   categoria: "",
   codigo_barras: "",
   stock: 0,
@@ -22,6 +25,7 @@ const VACIO = {
   precio: 0,
   costo: 0,
   promocion_id: "",
+  proveedor_id: "",
 };
 
 const etiquetaPromo = (promo) => {
@@ -34,10 +38,13 @@ const etiquetaPromo = (promo) => {
 export default function InventarioPage() {
   const { user, esAdmin } = useAuth();
   const { toast } = useToast();
+  const navigate = useNavigate();
   const tasa = Number(user?.tasa_cambio) || 36;
 
   const [productos, setProductos] = useState([]);
   const [promociones, setPromociones] = useState([]);
+  const [proveedores, setProveedores] = useState([]);
+  const [seleccion, setSeleccion] = useState(new Set());
   const [cargando, setCargando] = useState(true);
   const [busqueda, setBusqueda] = useState("");
   const busquedaDiferida = useDebounce(busqueda, 250);
@@ -61,12 +68,14 @@ export default function InventarioPage() {
   const cargar = useCallback(async () => {
     setCargando(true);
     try {
-      const [p, promos] = await Promise.all([
+      const [p, promos, provs] = await Promise.all([
         api.get("/productos/"),
         api.get("/promociones/").catch(() => []),
+        api.get("/proveedores/").catch(() => []),
       ]);
       setProductos(Array.isArray(p) ? p : []);
       setPromociones(Array.isArray(promos) ? promos.filter((x) => x.activa) : []);
+      setProveedores(Array.isArray(provs) ? provs : []);
     } catch (e) {
       toast(e.message, "error");
     } finally {
@@ -88,6 +97,7 @@ export default function InventarioPage() {
     setEditando(p.id);
     setForm({
       nombre: p.nombre,
+      descripcion: p.descripcion ?? "",
       categoria: p.categoria ?? "",
       codigo_barras: p.codigo_barras ?? "",
       stock: p.stock,
@@ -95,6 +105,7 @@ export default function InventarioPage() {
       precio: p.precio,
       costo: p.costo ?? 0,
       promocion_id: p.promocion_id ?? "",
+      proveedor_id: p.proveedor_id ?? "",
     });
     setAbierta(true);
   }
@@ -105,6 +116,7 @@ export default function InventarioPage() {
     try {
       const cuerpo = {
         nombre: form.nombre.trim(),
+        descripcion: form.descripcion.trim() || null,
         categoria: form.categoria.trim() || null,
         codigo_barras: form.codigo_barras.trim() || null,
         stock: Number(form.stock) || 0,
@@ -112,6 +124,7 @@ export default function InventarioPage() {
         precio: Number(form.precio) || 0,
         costo: Number(form.costo) || 0,
         promocion_id: form.promocion_id ? Number(form.promocion_id) : null,
+        proveedor_id: form.proveedor_id ? Number(form.proveedor_id) : null,
       };
       if (editando) await api.put(`/productos/${editando}`, cuerpo);
       else await api.post("/productos/", cuerpo);
@@ -210,12 +223,39 @@ export default function InventarioPage() {
     return productos.filter(
       (p) =>
         p.nombre.toLowerCase().includes(q) ||
-        (p.categoria ?? "").toLowerCase().includes(q)
+        (p.categoria ?? "").toLowerCase().includes(q) ||
+        (p.descripcion ?? "").toLowerCase().includes(q) ||
+        (p.codigo_barras ?? "").toLowerCase().includes(q) ||
+        (p.proveedor ?? "").toLowerCase().includes(q)
     );
   }, [productos, busquedaDiferida]);
 
   const conStockBajo = productos.filter((p) => p.stock <= p.stock_minimo);
   const valorInventario = productos.reduce((s, p) => s + p.precio * p.stock, 0);
+
+  function alternarSeleccion(id) {
+    setSeleccion((actual) => {
+      const siguiente = new Set(actual);
+      if (siguiente.has(id)) siguiente.delete(id);
+      else siguiente.add(id);
+      return siguiente;
+    });
+  }
+
+  function alternarTodos() {
+    const ids = filtrados.map((p) => p.id);
+    const todos = ids.length > 0 && ids.every((id) => seleccion.has(id));
+    setSeleccion((actual) => {
+      const siguiente = new Set(actual);
+      ids.forEach((id) => (todos ? siguiente.delete(id) : siguiente.add(id)));
+      return siguiente;
+    });
+  }
+
+  function irAEtiquetas() {
+    const ids = [...seleccion];
+    navigate(ids.length ? `/etiquetas?ids=${ids.join(",")}` : "/etiquetas");
+  }
 
   return (
     <div className="space-y-6 animate-fade-in">
@@ -227,6 +267,12 @@ export default function InventarioPage() {
         <div className="flex flex-wrap items-center gap-2">
           {esAdmin && (
             <>
+              <Button variant="secondary" icon={Barcode} onClick={irAEtiquetas}>
+                Etiquetas{seleccion.size ? ` (${seleccion.size})` : ""}
+              </Button>
+              <Button variant="secondary" icon={Truck} onClick={() => navigate("/recepciones")}>
+                Recibir mercancía
+              </Button>
               <Button variant="secondary" icon={FileUp} onClick={abrirImportacion}>
                 Importar CSV
               </Button>
@@ -300,8 +346,25 @@ export default function InventarioPage() {
               <table className="w-full table-sticky">
                 <thead>
                   <tr>
+                    {esAdmin && (
+                      <th className="th w-10">
+                        <button
+                          type="button"
+                          onClick={alternarTodos}
+                          className="text-brand-600 dark:text-brand-300"
+                          aria-label="Seleccionar todos los visibles"
+                        >
+                          {filtrados.length > 0 && filtrados.every((p) => seleccion.has(p.id)) ? (
+                            <CheckSquare size={16} />
+                          ) : (
+                            <Square size={16} />
+                          )}
+                        </button>
+                      </th>
+                    )}
                     <th className="th">Producto</th>
                     <th className="th hidden sm:table-cell">Categoría</th>
+                    <th className="th hidden lg:table-cell">Proveedor</th>
                     <th className="th text-center">Stock</th>
                     <th className="th text-right">Precio</th>
                     <th className="th text-right">Acciones</th>
@@ -312,10 +375,28 @@ export default function InventarioPage() {
                     const bajo = p.stock <= p.stock_minimo;
                     return (
                       <tr key={p.id} className="table-row">
+                        {esAdmin && (
+                          <td className="td">
+                            <button
+                              type="button"
+                              onClick={() => alternarSeleccion(p.id)}
+                              className="text-brand-600 dark:text-brand-300"
+                              aria-label={seleccion.has(p.id) ? `Quitar ${p.nombre}` : `Elegir ${p.nombre}`}
+                              aria-pressed={seleccion.has(p.id)}
+                            >
+                              {seleccion.has(p.id) ? <CheckSquare size={16} /> : <Square size={16} />}
+                            </button>
+                          </td>
+                        )}
                         <td className="td font-medium">
                           <span className="flex items-center gap-2 min-w-0">
                             <span className="min-w-0">
                               <span className="block truncate">{p.nombre}</span>
+                              {p.descripcion && (
+                                <span className="block text-[11px] text-content-muted truncate max-w-[22rem]">
+                                  {p.descripcion}
+                                </span>
+                              )}
                               {p.codigo_barras && (
                                 <span className="block text-[11px] text-content-subtle font-mono truncate">
                                   {p.codigo_barras}
@@ -332,6 +413,9 @@ export default function InventarioPage() {
                         </td>
                         <td className="td hidden sm:table-cell text-content-muted max-w-[10rem] truncate">
                           {p.categoria || "—"}
+                        </td>
+                        <td className="td hidden lg:table-cell text-content-muted max-w-[10rem] truncate">
+                          {p.proveedor || "—"}
                         </td>
                         <td className="td text-center">
                           <span className={bajo ? "badge-red" : "badge-green"}>
@@ -419,6 +503,16 @@ export default function InventarioPage() {
             />
           </Field>
 
+          <Field label="Descripción" hint="Se imprime en la etiqueta. Opcional.">
+            <Textarea
+              value={form.descripcion}
+              onChange={(e) => setForm((f) => ({ ...f, descripcion: e.target.value }))}
+              placeholder="Ej: molido oscuro, bolsa de 500 g"
+              maxLength={300}
+              className="min-h-[4rem]"
+            />
+          </Field>
+
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Field label="Categoría">
               <Input
@@ -495,6 +589,20 @@ export default function InventarioPage() {
               value={form.costo}
               onChange={(e) => setForm((f) => ({ ...f, costo: e.target.value }))}
             />
+          </Field>
+
+          <Field label="Proveedor" hint="Último proveedor del producto. Opcional.">
+            <Select
+              value={form.proveedor_id}
+              onChange={(e) => setForm((f) => ({ ...f, proveedor_id: e.target.value }))}
+            >
+              <option value="">Sin proveedor</option>
+              {proveedores.filter((p) => p.activo).map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.nombre}
+                </option>
+              ))}
+            </Select>
           </Field>
 
           <Field
@@ -616,9 +724,27 @@ export default function InventarioPage() {
         }
       >
         <div className="space-y-4">
+          <button
+            type="button"
+            onClick={() => {
+              setImportAbierta(false);
+              navigate("/recepciones");
+            }}
+            className="w-full text-left rounded-xl border border-brand-500/30 bg-brand-500/5 p-3.5 hover:bg-brand-500/10 transition-colors"
+          >
+            <p className="text-sm font-semibold text-content flex items-center gap-2">
+              <Truck size={15} className="text-brand-600 dark:text-brand-300" aria-hidden="true" />
+              ¿Es mercancía de un proveedor?
+            </p>
+            <p className="text-xs text-content-muted mt-1">
+              Usa Recepciones: verifica cada fila, reporta lo fallido y carga solo lo que calza.
+            </p>
+          </button>
+
           <p className="text-sm text-content-muted">
             El archivo debe tener una columna <span className="font-mono">nombre</span>. Se aceptan
-            también <span className="font-mono">categoría</span>,{" "}
+            también <span className="font-mono">descripción</span>,{" "}
+            <span className="font-mono">categoría</span>,{" "}
             <span className="font-mono">código de barras</span>, <span className="font-mono">stock</span>,{" "}
             <span className="font-mono">stock mínimo</span>, <span className="font-mono">precio</span> y{" "}
             <span className="font-mono">costo</span>. Separador <span className="font-mono">;</span> o{" "}

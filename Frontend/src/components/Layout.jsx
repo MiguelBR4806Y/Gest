@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
-  Activity, Bot, Calculator, ChevronDown, ChevronLeft, ChevronsRight, FolderOpen,
-  LayoutDashboard, LogOut, Mail, Percent, Menu, Monitor, Moon, Package, Receipt,
-  Settings, ShoppingCart, Sun, Truck, UserCog, Tag, Users, X, AlertTriangle, Wallet,
-  UsersRound,
+  Activity, Barcode, Bot, Calculator, ChevronDown, ChevronLeft, ChevronsRight,
+  ClipboardCheck, FolderOpen, LayoutDashboard, LogOut, Mail, Percent, Menu, Monitor,
+  Moon, Package, Receipt, Settings, ShoppingCart, Sun, Truck, UserCog, Tag, Users, X,
+  AlertTriangle, Wallet, UsersRound,
 } from "lucide-react";
 
 import SettingsModal from "./SettingsModal";
@@ -26,6 +26,7 @@ const NAV = [
     items: [
       { to: "/ventas", icon: ShoppingCart, label: "Ventas" },
       { to: "/inventario", icon: Package, label: "Inventario" },
+      { to: "/etiquetas", icon: Barcode, label: "Etiquetas", soloAdmin: true },
       { to: "/clientes", icon: Users, label: "Clientes" },
       { to: "/promociones", icon: Tag, label: "Promociones", soloAdmin: true },
     ],
@@ -37,6 +38,7 @@ const NAV = [
       { to: "/contabilidad", icon: Calculator, label: "Resumen" },
       { to: "/gastos", icon: Wallet, label: "Gastos" },
       { to: "/compras", icon: Receipt, label: "Compras" },
+      { to: "/recepciones", icon: ClipboardCheck, label: "Recepciones" },
       { to: "/proveedores", icon: Truck, label: "Proveedores" },
       { to: "/rentabilidad", icon: Percent, label: "Rentabilidad" },
     ],

@@ -103,17 +103,34 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6 animate-fade-in">
-      <div className="page-header">
-        <div>
-          <h1>Dashboard</h1>
-          <p>
-            Hola, <span className="text-content font-medium">{user?.usuario}</span>. Este es el
-            resumen de hoy.
-          </p>
+      <div className="page-hero">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="min-w-0">
+            <p className="text-xs font-semibold uppercase tracking-wider text-content-subtle">
+              {user?.nombre_negocio || "Mi negocio"} ·{" "}
+              {new Date().toLocaleDateString("es-NI", {
+                weekday: "long",
+                day: "numeric",
+                month: "long",
+                timeZone: user?.zona_horaria || "America/Managua",
+              })}
+            </p>
+            <h1 className="text-2xl xl:text-[1.75rem] font-bold text-content tracking-tight mt-1">
+              Hola, {user?.usuario}
+            </h1>
+            <p className="text-sm text-content-muted mt-1">
+              Este es el pulso de tu negocio hoy. Todo lo importante, en un vistazo.
+            </p>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <Button variant="secondary" size="sm" icon={RefreshCw} onClick={cargar} loading={cargando}>
+              Actualizar
+            </Button>
+            <Button size="sm" icon={Plus} onClick={() => navigate("/ventas")}>
+              Nueva venta
+            </Button>
+          </div>
         </div>
-        <Button variant="secondary" size="sm" icon={RefreshCw} onClick={cargar} loading={cargando}>
-          Actualizar
-        </Button>
       </div>
 
       {!user?.tasa_cambio_configurada && avisoTasaVisible && (

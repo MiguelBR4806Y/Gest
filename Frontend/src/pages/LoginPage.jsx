@@ -179,7 +179,7 @@ export default function LoginPage() {
       </button>
 
       {/* Panel de presentación (solo escritorio) */}
-      <aside className="hidden lg:flex flex-col flex-1 px-14 xl:px-20 py-14 justify-between border-r border-border">
+      <aside className="hidden lg:flex flex-col flex-1 px-14 xl:px-20 py-14 justify-between border-r border-border auth-aside">
         <div>
           <div className="flex items-center gap-3 mb-14">
             <div

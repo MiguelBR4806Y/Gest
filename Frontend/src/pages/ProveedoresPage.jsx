@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Pencil, Plus, Search, Trash2, Truck } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { ClipboardCheck, Pencil, Plus, Search, Trash2, Truck } from "lucide-react";
 
-import { api } from "../lib/api";
+import { api, fmtMoney } from "../lib/api";
 import { useToast } from "../context/ToastContext";
 import { useDebounce } from "../hooks/useDebounce";
 import { Button, IconButton } from "../components/ui/Button";
@@ -14,7 +15,9 @@ const VACIO = { nombre: "", contacto: "", email: "", telefono: "", notas: "", ac
 
 export default function ProveedoresPage() {
   const { toast } = useToast();
+  const navigate = useNavigate();
   const [proveedores, setProveedores] = useState([]);
+  const [resumenCompras, setResumenCompras] = useState({});
   const [cargando, setCargando] = useState(true);
   const [busqueda, setBusqueda] = useState("");
   const busquedaDiferida = useDebounce(busqueda, 250);
@@ -27,8 +30,16 @@ export default function ProveedoresPage() {
   const cargar = useCallback(async () => {
     setCargando(true);
     try {
-      const data = await api.get("/proveedores/");
+      const [data, resumen] = await Promise.all([
+        api.get("/proveedores/"),
+        api.get("/compras/resumen/por-proveedor").catch(() => []),
+      ]);
       setProveedores(Array.isArray(data) ? data : []);
+      setResumenCompras(
+        Object.fromEntries(
+          (Array.isArray(resumen) ? resumen : []).map((r) => [r.proveedor_id, r])
+        )
+      );
     } catch (e) {
       toast(e.message, "error");
     } finally {
@@ -118,9 +129,14 @@ export default function ProveedoresPage() {
           <h1>Proveedores</h1>
           <p>{proveedores.length} registrados</p>
         </div>
-        <Button icon={Plus} onClick={abrirNuevo}>
-          Agregar proveedor
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="secondary" icon={ClipboardCheck} onClick={() => navigate("/recepciones")}>
+            Recibir mercancía
+          </Button>
+          <Button icon={Plus} onClick={abrirNuevo}>
+            Agregar proveedor
+          </Button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -168,6 +184,7 @@ export default function ProveedoresPage() {
                     <th className="th">Proveedor</th>
                     <th className="th">Contacto</th>
                     <th className="th hidden sm:table-cell">Teléfono</th>
+                    <th className="th hidden lg:table-cell">Compras</th>
                     <th className="th hidden md:table-cell">Estado</th>
                     <th className="th text-right">Acciones</th>
                   </tr>
@@ -183,6 +200,18 @@ export default function ProveedoresPage() {
                       <td className="td hidden sm:table-cell text-content-muted tabular">
                         {p.telefono || "—"}
                       </td>
+                      <td className="td hidden lg:table-cell">
+                        {resumenCompras[p.id]?.compras ? (
+                          <span className="block text-sm text-content tabular">
+                            {resumenCompras[p.id].compras} compra(s)
+                            <span className="block text-xs text-content-subtle">
+                              {fmtMoney(resumenCompras[p.id].total)}
+                            </span>
+                          </span>
+                        ) : (
+                          <span className="text-content-subtle text-sm">Sin compras</span>
+                        )}
+                      </td>
                       <td className="td hidden md:table-cell">
                         <span className={`badge ${p.activo ? "badge-green" : "badge-neutral"}`}>
                           {p.activo ? "Activo" : "Inactivo"}
@@ -190,6 +219,11 @@ export default function ProveedoresPage() {
                       </td>
                       <td className="td">
                         <div className="flex items-center justify-end gap-0.5">
+                          <IconButton
+                            label="Recibir mercancía"
+                            icon={ClipboardCheck}
+                            onClick={() => navigate(`/recepciones?proveedor=${p.id}`)}
+                          />
                           <IconButton label="Editar" icon={Pencil} onClick={() => abrirEdicion(p)} />
                           <IconButton
                             label="Eliminar"

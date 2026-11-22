@@ -27,6 +27,7 @@ def _texto_obligatorio(v: str, maximo: int = MAX_TEXTO) -> str:
 # ── Productos ──
 class ProductoCrear(BaseModel):
     nombre: str = Field(min_length=1, max_length=MAX_TEXTO)
+    descripcion: Optional[str] = Field(default=None, max_length=300)
     categoria: Optional[str] = Field(default=None, max_length=80)
     codigo_barras: Optional[str] = Field(default=None, max_length=64)
     stock: int = Field(default=0, ge=0, le=MAX_CANTIDAD)
@@ -35,11 +36,17 @@ class ProductoCrear(BaseModel):
     precio_dolar: Optional[Importe] = None
     costo: Importe = Decimal("0.00")
     promocion_id: Optional[int] = Field(default=None, gt=0)
+    proveedor_id: Optional[int] = Field(default=None, gt=0)
 
     @field_validator("nombre")
     @classmethod
     def _sanear_nombre(cls, v: str) -> str:
         return _texto_obligatorio(v)
+
+    @field_validator("descripcion")
+    @classmethod
+    def _sanear_descripcion(cls, v: Optional[str]) -> Optional[str]:
+        return sanear_texto(v, 300) or None
 
     @field_validator("categoria")
     @classmethod
@@ -62,6 +69,27 @@ class Producto(ProductoCrear):
     creado_en: datetime
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class EtiquetaSolicitud(BaseModel):
+    modo: Literal["productos", "categoria", "todos"] = "productos"
+    producto_ids: list[int] = Field(default_factory=list, max_length=2000)
+    categoria: Optional[str] = Field(default=None, max_length=80)
+    cantidades: dict[int, int] = Field(default_factory=dict)
+
+    @field_validator("cantidades")
+    @classmethod
+    def _validar_cantidades(cls, v: dict[int, int]) -> dict[int, int]:
+        limpio: dict[int, int] = {}
+        for producto_id, cantidad in v.items():
+            if producto_id <= 0:
+                raise ValueError("Producto inválido")
+            if not isinstance(cantidad, int) or cantidad < 1:
+                raise ValueError("La cantidad de etiquetas debe ser al menos 1")
+            if cantidad > 50:
+                raise ValueError("Máximo 50 etiquetas por producto")
+            limpio[int(producto_id)] = int(cantidad)
+        return limpio
 
 
 # ── Promociones ──

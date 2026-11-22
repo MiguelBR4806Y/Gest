@@ -35,12 +35,14 @@ from Backend.routers import (  # noqa: E402
     compras,
     contabilidad,
     empleados,
+    etiquetas,
     facturas,
     gastos,
     organizacion,
     productos,
     promociones,
     proveedores,
+    recepciones,
     reportes,
     vendedores,
     ventas,
@@ -58,7 +60,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="NicaGest API",
-    version="1.2.0",
+    version="1.4.0",
     lifespan=lifespan,
     docs_url="/docs" if os.getenv("EXPOSER_DOCS", "1") == "1" else None,
     redoc_url=None,
@@ -69,7 +71,7 @@ PREFIJOS_API = (
     "/productos", "/clientes", "/ventas", "/reportes",
     "/auth", "/facturas", "/organizacion", "/promociones",
     "/vendedores", "/proveedores", "/gastos", "/compras", "/empleados",
-    "/contabilidad",
+    "/contabilidad", "/etiquetas", "/recepciones",
     "/img", "/assets", "/health",
 )
 
@@ -80,6 +82,7 @@ RUTAS_SPA = frozenset({
     "/dashboard", "/inventario", "/ventas", "/clientes", "/promociones",
     "/organizacion", "/gesti", "/actividad", "/rentabilidad", "/reset",
     "/vendedores", "/proveedores", "/gastos", "/compras", "/empleados", "/rrhh",
+    "/etiquetas", "/recepciones",
 })
 
 DIST = os.path.abspath("Frontend/dist")
@@ -173,7 +176,7 @@ app.add_middleware(
     allow_origins=_origenes_permitidos(),
     allow_credentials=False,
     allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-    allow_headers=["Authorization", "Content-Type"],
+    allow_headers=["Authorization", "Content-Type", "Idempotency-Key"],
 )
 
 _allowed_hosts = os.getenv("ALLOWED_HOSTS", "").strip()
@@ -215,6 +218,8 @@ app.include_router(gastos.router)
 app.include_router(compras.router)
 app.include_router(empleados.router)
 app.include_router(contabilidad.router)
+app.include_router(etiquetas.router)
+app.include_router(recepciones.router)
 
 # ── Archivos estáticos del backend ──
 if os.path.isdir("img"):

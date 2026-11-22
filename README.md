@@ -2,14 +2,14 @@
 
 Sistema de gestión para negocios locales: inventario, ventas, facturación, clientes, crédito, promociones, cierre de caja y análisis con IA.
 
-La prioridad de la versión 1.2 es que **los números cuadren**: importes exactos, ventas que se anulan sin borrarse y stock que no se puede sobrevender.
+La prioridad de la versión 1.4 es que **lo que entra y lo que sale cuadre**: etiquetas con código de barras listas para imprimir, recepción de proveedores verificada fila por fila y un inventario que no acepta datos raros ni cantidades imposibles.
 
 ## Stack
 
 - **Backend**: Python 3.11+ · FastAPI · PostgreSQL · SQLAlchemy
 - **Frontend**: React 19 + Vite 8 + Tailwind CSS 3 + react-router-dom v7 + lucide-react
 - **IA**: **Gesti** — asistente con Groq (Llama 3.3 70B), OpenAI u Ollama
-- **Pruebas**: pytest contra PostgreSQL real (84 pruebas)
+- **Pruebas**: pytest contra PostgreSQL real (291 pruebas)
 
 ---
 
@@ -52,6 +52,21 @@ La prioridad de la versión 1.2 es que **los números cuadren**: importes exacto
 | Vacaciones | Saldo legal (art. 76) con registro de días tomados y valor en dinero |
 | Vendedores | Hasta **10 por negocio**, credenciales generadas y consultables por el admin |
 | Atribución | Cada venta guarda qué cuenta la cobró (`vendedor_id`) |
+
+### Novedades de 1.4
+
+| Área | Ahora |
+| --- | --- |
+| Etiquetas | PDF con 24 etiquetas por hoja (4×6), código **Code128**, nombre, descripción y precio |
+| Códigos internos | Los productos sin código reciben uno propio de la empresa (`G` + id) al etiquetar |
+| Selección | Etiquetas por producto, por categoría o de todo el inventario, con verificación previa |
+| Historial | Cada PDF se guarda en `etiquetas/<Negocio>/<fecha>/` y se puede **ver o descargar** desde la pantalla Etiquetas, igual que las facturas |
+| Recepción de proveedores | Verifica el CSV antes de cargar; las filas con cantidad ≤ 0, precio inválido, categoría mal escrita, nombre raro o código duplicado **no se cargan** |
+| Reporte de fallidas | Descarga en CSV de todo lo rechazado, con fila, campo, motivo y sugerencia |
+| Proveedor en inventario | El producto, la compra y el gasto guardan el proveedor; se puede crear desde la recepción |
+| Compra automática | La recepción suma stock, recalcula el costo promedio ponderado y genera la compra y el gasto |
+| Idempotencia | Reintentar la confirmación no duplica la compra ni el stock |
+| Interfaz | Tokens y componentes refinados, nuevo dashboard, inventario con descripción/proveedor y pantallas de Etiquetas y Recepciones |
 
 ---
 
@@ -120,8 +135,10 @@ pip install -r requirements-dev.txt
 # Una sola vez: crear la base de pruebas
 psql -U postgres -c "CREATE DATABASE nicagest_test;"
 
-pytest                                  # 273 pruebas
+pytest                                  # 291 pruebas
 pytest tests/test_ventas.py -v          # solo ventas
+pytest tests/test_etiquetas.py -v       # etiquetas PDF
+pytest tests/test_recepciones.py -v     # recepción de proveedores
 ruff check Backend main.py tests --select E,F,W,I --ignore E501
 ```
 
@@ -140,6 +157,8 @@ La URL se toma de `TEST_DATABASE_URL` (si no, `postgresql://postgres:1234@localh
 - **Roles** (`test_roles.py`, `test_vendedores.py`): matriz de permisos admin/vendedor, límite de 10 vendedores, credenciales reversibles y revocación al editar.
 - **Compras** (`test_compras.py`): stock, costo promedio ponderado, gasto vinculado, anulación y rechazo si la mercancía ya se vendió.
 - **Importación** (`test_importacion.py`): separadores `;` y `,`, cabeceras con acentos, filas inválidas, simulación y modos crear/actualizar.
+- **Etiquetas** (`test_etiquetas.py`): 1, 24 y 25 etiquetas por hoja, código interno persistido, modos producto/categoría/inventario, verificación sin escritura y aislamiento del historial por negocio.
+- **Recepción de proveedores** (`test_recepciones.py`): verificación sin escritura, carga de válidas, rechazo de cantidad ≤ 0, precio/costo inválido, categoría desconocida, nombre raro y código duplicado, costo promedio, proveedor nuevo y idempotencia.
 - **Envío de facturas** (`test_envio_facturas.py`): adjunto PDF, fallback de correo, enlace `wa.me`, descarga pública por token y caducidad.
 - **Vuelto** (`test_vuelto.py`): cálculo del cambio, pago exacto, rechazo si el efectivo no alcanza, vuelto con promoción 2x1, redondeo al centavo y presencia en factura y CSV.
 - **Empleados** (`test_empleados.py`): vendedores incluidos automáticamente, personal sin cuenta, puestos, aislamiento y borrado en cascada al eliminar la cuenta.
@@ -303,6 +322,8 @@ El dueño del negocio (`rol='admin'`) tiene todo. Las cuentas hijas reciben un s
 | Facturas (ver y enviar) | ✅ | ✅ | ❌ | ❌ |
 | Dashboard, organización, promociones | ✅ | ❌ | ❌ | ❌ |
 | Gastos, compras, proveedores | ✅ | ❌ | ✅ | ❌ |
+| Recepciones de proveedor | ✅ | ❌ | ✅ | ❌ |
+| Etiquetas (generar, ver historial) | ✅ | ❌ | ❌ | ❌ |
 | Reportes y Gesti IA | ✅ | ❌ | ✅ | ❌ |
 | Empleados, nómina y planilla | ✅ | ❌ | ❌ | ✅ |
 | Vendedores y auditoría | ✅ | ❌ | ❌ | ❌ |
@@ -344,7 +365,7 @@ Un gasto que proviene de una compra no se puede editar ni borrar a mano: se anul
 `POST /productos/importar?modo=crear|actualizar|ambos&simular=true|false` con `multipart/form-data`.
 
 - Detecta el separador (`;` o `,`) y tolera cabeceras con acentos, mayúsculas y espacios (`Código de barras`, `Precio C$`).
-- Solo `nombre` es obligatoria; el resto se completa con valores por defecto.
+- Solo `nombre` es obligatoria; el resto se completa con valores por defecto. Acepta `descripcion`.
 - Upsert por `codigo_barras` dentro del negocio; sin código, siempre crea.
 - Las filas inválidas se reportan en `errores` y **no** abortan la importación.
 - `simular=true` devuelve el informe sin escribir nada (lo usa la previsualización).
@@ -440,7 +461,7 @@ Se valida la firma de bytes real, no el `Content-Type`: logo PNG/JPG hasta 2 MB,
 
 ### Rate limiting
 
-Ventana deslizante en memoria por IP: login 10/min, registro 5/h, OAuth 10/min, contraseña 5/15 min, código 5/15 min, chat IA 20/5 min, descargas 30/5 min, exportación 10/5 min, subidas 10/5 min, perfil 30/min, importación CSV 5/5 min y descarga por token 60/5 min.
+Ventana deslizante en memoria por IP: login 10/min, registro 5/h, OAuth 10/min, contraseña 5/15 min, código 5/15 min, chat IA 20/5 min, descargas 30/5 min, exportación 10/5 min, subidas 10/5 min, perfil 30/min, importación CSV 5/5 min, descarga por token 60/5 min, etiquetas 10/min, verificación de recepción 20/min y confirmación de recepción 5/5 min.
 
 > Vive en memoria: con varios workers cada uno lleva su cuenta. Para multi-instancia hay que moverlo a Redis manteniendo la interfaz de `Backend/security.py`.
 
@@ -448,14 +469,16 @@ Ventana deslizante en memoria por IP: login 10/min, registro 5/h, OAuth 10/min, 
 
 ## Interfaz
 
-- **Navegación agrupada** por Principal, Operación, Compras, Análisis, Documentos y Administración. Cada grupo se **abre y cierra** desde su cabecera (se guarda en `localStorage` y el grupo de la ruta activa se despliega solo). El vendedor solo ve Ventas e Inventario.
+- **Navegación agrupada** por Principal, Operación, Contabilidad, RRHH, Análisis, Documentos y Administración. Cada grupo se **abre y cierra** desde su cabecera (se guarda en `localStorage` y el grupo de la ruta activa se despliega solo). Incluye **Etiquetas** en Operación y **Recepciones** en Contabilidad. El vendedor solo ve Ventas e Inventario.
 - **Barra inferior en móvil** con los accesos de uso diario y "Más" para el resto (zona del pulgar); se adapta al rol. El drawer móvil se abre siempre expandido.
 - **Gráfico de tendencia** de 7 días con ventas y ganancia, en SVG puro (sin dependencias).
-- **Cabeceras de tabla fijas**, filtros segmentados y **steppers de cantidad** en el carrito del POS.
+- **Cabeceras de tabla fijas**, filtros segmentados y **steppers de cantidad** en el carrito del POS y en Etiquetas.
+- **Etiquetas** con selección, verificación e historial de PDFs; **Recepciones** con drag & drop de CSV, pestañas de válidas/fallidas y confirmación con resumen.
+- Panel de login con degradado de marca, dashboard con hero contextual y tarjetas de métricas refinadas.
 - **Atajos**: `F2` abre Nueva venta y `Cmd/Ctrl + Enter` cobra.
 - **Ergonomía táctil**: objetivos de 44 px y campos de 16 px en pantallas táctiles (evita el zoom automático de iOS).
 - **Estados completos**: skeletons con shimmer, vacío, error, carga y deshabilitado; se respeta `prefers-reduced-motion`.
-- Entrar directo o refrescar `/ventas`, `/clientes`, `/promociones`, `/organizacion`, `/vendedores`, `/empleados`, `/proveedores`, `/compras` o `/gastos` sirve la SPA (antes devolvía 404).
+- Entrar directo o refrescar `/ventas`, `/clientes`, `/promociones`, `/organizacion`, `/vendedores`, `/empleados`, `/proveedores`, `/compras`, `/gastos`, `/recepciones` o `/etiquetas` sirve la SPA (antes devolvía 404).
 
 ## Funcionalidades
 
@@ -493,8 +516,9 @@ Tabla `eventos` con `usuario_id`, tipo, entidad, id y detalle, escrita en la mis
 
 ### Inventario
 
-- Producto con categoría, **código de barras único por negocio**, stock, stock mínimo y precio.
+- Producto con categoría, **descripción**, **proveedor**, **código de barras único por negocio**, stock, stock mínimo y precio.
 - Recarga, movimientos de entrada/salida y alertas de stock bajo usando el mínimo de cada producto.
+- Selección múltiple para mandar productos directo a **Etiquetas** y botón **Recibir mercancía** hacia `/recepciones`.
 - No se puede eliminar un producto con ventas registradas (`409`): las facturas históricas conservan sus líneas.
 
 ### Clientes
@@ -512,10 +536,44 @@ Tabla `eventos` con `usuario_id`, tipo, entidad, id y detalle, escrita en la mis
 - Las anuladas se generan con el aviso **VENTA ANULADA**.
 - Envío por correo (PDF adjunto) o WhatsApp (enlace con token válido 7 días).
 
+### Etiquetas PDF con código de barras
+
+Pantalla **Etiquetas** (`/etiquetas`, solo admin). Genera hojas carta con **24 etiquetas (4×6)**; cada celda lleva **Code128**, nombre, descripción y precio, con guías punteadas para cortar.
+
+- Selección **uno por uno**, **por categoría** o **todo el inventario**, con cantidad editable por producto (1–50) y tope de 2 000 etiquetas por PDF.
+- **Verificación previa** antes de imprimir: productos, código que se usará, total de etiquetas, hojas y advertencias (sin código, precio C$ 0, sin stock).
+- Los productos sin código reciben uno **interno y estable** (`G` + id del producto) al generar; se guarda en `productos.codigo_barras`.
+- Cada PDF se guarda en `etiquetas/<Negocio>/<fecha>/` y queda en el **historial** de la pantalla, con fecha, productos, etiquetas, hojas y botones **Ver** y **Descargar**. Igual que las facturas, no se pierde al recargar.
+- Límite: 10 generaciones por minuto.
+
+| Método | Ruta | Uso |
+| --- | --- | --- |
+| `POST` | `/etiquetas/verificar` | Vista previa sin escribir ni generar archivos |
+| `POST` | `/etiquetas/generar` | Genera el PDF, lo guarda y lo registra |
+| `GET` | `/etiquetas/` | Historial de hojas del negocio |
+| `GET` | `/etiquetas/{id}` | Sirve el PDF para verlo (`inline`) |
+| `GET` | `/etiquetas/{id}/descargar` | Descarga el PDF (`attachment`) |
+
+### Recepción de proveedores
+
+Pantalla **Recepciones** (`/recepciones`, módulo contabilidad). Es el paso previo a cargar mercancía: **primero verifica, después carga**.
+
+- Se elige un proveedor existente o se crea con nombre, contacto, correo y teléfono. El producto, la compra y el gasto quedan ligados a ese proveedor.
+- Se sube el CSV del proveedor (o se descarga la plantilla). Columnas: `nombre;descripcion;categoria;codigo_barras;cantidad;costo;precio;stock_minimo;proveedor`.
+- **Verificar** no escribe nada. Devuelve válidas, fallidas, nuevos, actualizaciones, total de compra y advertencias.
+- **No se cargan** las filas con: nombre vacío/solo números, cantidad ≤ 0 o no entera, precio o costo vacío, cero o no numérico, categoría desconocida (con sugerencia de la más parecida), código duplicado, producto repetido o stock mínimo inválido.
+- Las categorías se comparan sin acentos ni mayúsculas contra las existentes; “Abarrotez” no pasa si existe “Abarrotes”, salvo que se active **Permitir categorías nuevas**.
+- **Confirmar** carga solo las válidas en una transacción: suma stock, recalcula el **costo promedio ponderado**, crea la compra, sus ítems, el gasto y los movimientos de entrada.
+- Genera códigos internos para productos sin código y permite descargar después las **etiquetas de lo recibido**.
+- Reporte de **todas** las filas fallidas descargable en CSV, con fila, campo, valor, motivo y sugerencia.
+- La confirmación es **idempotente** (`Idempotency-Key`): un reintento no duplica la compra ni el stock.
+- Límites: 5 MB y 5 000 filas; 20 verificaciones/min y 5 confirmaciones/5 min.
+
 ### Proveedores, compras y gastos
 
-- Catálogo de proveedores con contacto, correo y estado.
+- Catálogo de proveedores con contacto, correo y estado; muestra compras y total comprado por proveedor.
 - Compra con líneas repetibles: sube stock, actualiza costo promedio y crea el gasto.
+- **Recepción desde CSV** con verificación previa, reporte de fallidas y etiquetas de lo recibido.
 - Gastos por categoría, con filtros por fecha y totales agregados.
 - Un proveedor con compras o gastos no se borra: se desactiva.
 
@@ -578,6 +636,8 @@ En bases nuevas `create_all` genera el esquema definitivo y los pasos 2–6 no h
 ```
 Gest/
 ├── main.py                         ← FastAPI, límite de cuerpo, cabeceras, GZip, SPA
+├── facturas/                       ← PDFs de facturas (generados, ignorados por git)
+├── etiquetas/                      ← PDFs de etiquetas (generados, ignorados por git)
 ├── requirements.txt / requirements-dev.txt
 ├── pytest.ini
 ├── Dockerfile / docker-compose.yml
@@ -594,7 +654,9 @@ Gest/
 │   ├── models/schema.py            ← Pydantic con Decimal
 │   ├── services/
 │   │   ├── email_service.py        ← OTP, reset y facturas con adjunto
-│   │   └── credenciales.py         ← Generación y cifrado Fernet
+│   │   ├── credenciales.py         ← Generación y cifrado Fernet
+│   │   ├── etiquetas.py            ← PDF 24/hoja, Code128 y guardado
+│   │   └── recepciones.py          ← Validación CSV y carga de mercancía
 │   └── routers/
 │       ├── auth.py                 ← JWT con token_version, sesión y roles
 │       ├── productos.py            ← Inventario, código de barras e importación CSV
@@ -608,7 +670,9 @@ Gest/
 │       ├── empleados.py            ← Vendedores + personal sin cuenta
 │       ├── proveedores.py
 │       ├── compras.py              ← Stock y costo promedio
-│       └── gastos.py
+│       ├── gastos.py
+│       ├── etiquetas.py            ← Generación, historial y visor de PDFs
+│       └── recepciones.py          ← Verificar y confirmar CSV de proveedor
 ├── tests/
 │   ├── conftest.py
 │   ├── test_dinero.py
@@ -626,14 +690,17 @@ Gest/
 │   ├── test_nomina_api.py
 │   ├── test_compras.py
 │   ├── test_importacion.py
+│   ├── test_etiquetas.py
+│   ├── test_recepciones.py
 │   └── test_envio_facturas.py
 ├── .github/workflows/ci.yml
 └── Frontend/
     └── src/
-        ├── pages/                  ← Dashboard, Ventas, Inventario, Clientes,
-        │                              Promociones, Organización, Gesti, Actividad,
-        │                              Rentabilidad, Vendedores, Empleados,
-        │                              Proveedores, Compras, Gastos y Reset
+        ├── pages/                  ← Dashboard, Ventas, Inventario, Etiquetas,
+        │                              Recepciones, Clientes, Promociones,
+        │                              Organización, Gesti, Actividad, Rentabilidad,
+        │                              Vendedores, Empleados, Proveedores, Compras,
+        │                              Gastos y Reset
         ├── components/ui/          ← Button, Card, Field, Feedback
         ├── components/             ← Layout, Modal, CredencialesBox, EnviarFacturaModal
         ├── context/ hooks/ lib/
@@ -689,6 +756,19 @@ Gest/
 | `GET` | `/facturas/{id}/enlace` | Enlace de descarga y URL `wa.me` |
 | `GET` | `/facturas/descarga/{token}` | Descarga pública de la factura (sin JWT) |
 
+### 1.4
+
+| Método | Ruta | Uso |
+| --- | --- | --- |
+| `POST` | `/etiquetas/verificar` | Vista previa de etiquetas (productos, hojas y advertencias) |
+| `POST` | `/etiquetas/generar` | PDF de etiquetas, guardado e historial |
+| `GET` | `/etiquetas/` | Historial de PDFs de etiquetas del negocio |
+| `GET` | `/etiquetas/{id}` | Ver el PDF de etiquetas en el navegador |
+| `GET` | `/etiquetas/{id}/descargar` | Descargar una hoja de etiquetas |
+| `GET` | `/recepciones/plantilla` | Plantilla CSV de recepción |
+| `POST` | `/recepciones/verificar` | Valida el CSV sin cargar nada |
+| `POST` | `/recepciones/confirmar` | Carga válidas, crea compra/gasto y sube stock (`Idempotency-Key`) |
+
 ---
 
 ## Docker
@@ -705,7 +785,7 @@ La app queda en http://localhost:8000.
 2. Sirve siempre por **HTTPS** y activa `ENABLE_HSTS=1`.
 3. Pon `EXPOSER_DOCS=0` y fija `ALLOWED_HOSTS` y `CORS_ORIGINS` con tu dominio real.
 4. Si usas proxy inverso, define `TRUST_PROXY_HEADERS=1` **solo** si ese proxy reescribe `X-Forwarded-For`.
-5. Programa copias de seguridad de PostgreSQL y del directorio `facturas/`.
+5. Programa copias de seguridad de PostgreSQL y de los directorios `facturas/` y `etiquetas/`.
 6. Con varios workers o instancias, mueve el rate limiting a Redis.
 7. Deja `LOG_RESET_LINK=0` en producción: el enlace de recuperación no debe quedar en logs.
 8. Define `PUBLIC_BASE_URL` con tu dominio HTTPS: los enlaces de facturas compartidas por WhatsApp salen de ahí.
@@ -717,4 +797,5 @@ La app queda en http://localhost:8000.
 - Anular una compra revierte el stock pero **no** el costo promedio histórico.
 - Sin multi-sucursal ni impuestos/facturación fiscal (CAI, series).
 - Sin modo offline/PWA ni impresión térmica de ticket (solo PDF A4).
+- Generar y ver etiquetas es exclusivo del admin; el historial se guarda en disco local, así que respalda `etiquetas/` junto con la base.
 - Las migraciones son idempotentes, no versionadas con rollback.

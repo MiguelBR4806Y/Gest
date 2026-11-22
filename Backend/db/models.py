@@ -107,7 +107,12 @@ class Producto(Base):
     id = Column(Integer, primary_key=True)
     usuario_id = Column(Integer, ForeignKey("usuarios.id"), nullable=False)
     nombre = Column(String, nullable=False)
+    descripcion = Column(String(300), nullable=True)
     categoria = Column(String, nullable=True)
+    # Último proveedor del producto: el historial completo vive en compras.
+    proveedor_id = Column(
+        Integer, ForeignKey("proveedores.id", ondelete="SET NULL"), nullable=True
+    )
     # Código de barras / SKU para el escáner del punto de venta. Único por
     # negocio, no global: dos negocios pueden usar el mismo EAN.
     codigo_barras = Column(String(64), nullable=True)
@@ -123,12 +128,14 @@ class Producto(Base):
     usuario = relationship("Usuario", back_populates="productos")
     movimientos = relationship("Movimiento", back_populates="producto")
     promocion = relationship("Promocion", back_populates="productos")
+    proveedor = relationship("Proveedor")
 
     __table_args__ = (
         CheckConstraint("stock >= 0", name="ck_productos_stock_no_negativo"),
         CheckConstraint("precio >= 0", name="ck_productos_precio_no_negativo"),
         Index("ix_productos_usuario_nombre", "usuario_id", "nombre"),
         Index("ix_productos_usuario_stock", "usuario_id", "stock"),
+        Index("ix_productos_usuario_proveedor", "usuario_id", "proveedor_id"),
         Index("ix_productos_usuario_codigo", "usuario_id", "codigo_barras", unique=True),
     )
 
@@ -420,6 +427,8 @@ class Compra(Base):
     total = Column(DINERO, nullable=False)
     estado = Column(String(16), default="completada", nullable=False)
     nota = Column(String(300), nullable=True)
+    # Evita cargar dos veces la misma recepción si el cliente reintenta.
+    idempotency_key = Column(String(64), nullable=True)
     fecha = Column(DateTime(timezone=True), server_default=func.now())
     creado_en = Column(DateTime(timezone=True), server_default=func.now())
 
@@ -489,4 +498,25 @@ class EnlaceFactura(Base):
 
     __table_args__ = (
         Index("ix_enlaces_factura_usuario_venta", "usuario_id", "venta_id"),
+    )
+
+
+class EtiquetaPdf(Base):
+    """Hoja de etiquetas generada, guardada para consultarla después."""
+
+    __tablename__ = "etiquetas_pdf"
+
+    id = Column(Integer, primary_key=True)
+    usuario_id = Column(Integer, ForeignKey("usuarios.id"), nullable=False)
+    nombre_archivo = Column(String(160), nullable=False)
+    ruta = Column(String(500), nullable=False)
+    total_etiquetas = Column(Integer, nullable=False, default=0)
+    hojas = Column(Integer, nullable=False, default=0)
+    total_productos = Column(Integer, nullable=False, default=0)
+    # JSON con el detalle corto: nombre, código y cantidad de etiquetas.
+    detalle = Column(Text, nullable=True)
+    creado_en = Column(DateTime(timezone=True), server_default=func.now())
+
+    __table_args__ = (
+        Index("ix_etiquetas_pdf_usuario_fecha", "usuario_id", "creado_en"),
     )

@@ -146,7 +146,7 @@
 
 @layer components {
   .card {
-    @apply bg-surface-card border border-border rounded-xl shadow-soft;
+    @apply bg-surface-card border border-border rounded-[14px] shadow-soft;
   }
   .card-flat {
     @apply bg-surface-elevated border border-border/60 rounded-xl;
@@ -172,9 +172,20 @@
            active:scale-[0.98] select-none whitespace-nowrap;
   }
   .btn-primary {
-    @apply btn-base bg-brand-600 hover:bg-brand-500 px-4 py-2.5
-           shadow-glow-sm hover:shadow-glow;
+    @apply btn-base px-4 py-2.5 shadow-glow-sm hover:shadow-glow;
     color: rgb(var(--brand-contrast, 255 255 255));
+    background-image: linear-gradient(
+      180deg,
+      rgb(var(--brand-500)) 0%,
+      rgb(var(--brand-600)) 100%
+    );
+  }
+  .btn-primary:hover {
+    background-image: linear-gradient(
+      180deg,
+      rgb(var(--brand-400)) 0%,
+      rgb(var(--brand-500)) 100%
+    );
   }
   .btn-secondary {
     @apply btn-base bg-surface-card hover:bg-surface-hover text-content px-4 py-2.5
@@ -194,7 +205,8 @@
   /* ── Formularios ── */
   .input {
     @apply bg-surface-card border border-border text-content rounded-lg px-3.5 py-2.5 w-full
-           placeholder:text-content-subtle transition-[border-color,box-shadow] duration-150
+           min-h-[42px] placeholder:text-content-subtle
+           transition-[border-color,box-shadow] duration-150
            focus:border-brand-500 focus:ring-2 focus:ring-brand-500/25
            disabled:opacity-60 disabled:cursor-not-allowed;
   }
@@ -317,6 +329,65 @@
   .kbd {
     @apply inline-flex items-center rounded border border-border bg-surface-elevated
            px-1.5 py-0.5 text-[10px] font-semibold text-content-muted;
+  }
+
+  /* ── Superficies compuestas ── */
+  .page-hero {
+    @apply card relative overflow-hidden p-5 sm:p-6;
+    background-image:
+      radial-gradient(120% 140% at 0% 0%, rgb(var(--brand-500) / 0.10), transparent 55%),
+      radial-gradient(120% 140% at 100% 100%, rgb(var(--secondary-500) / 0.08), transparent 55%);
+  }
+
+  .stat-tile {
+    @apply card relative overflow-hidden p-5;
+  }
+  .stat-tile::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 2px;
+    background: linear-gradient(90deg, rgb(var(--brand-500)), transparent 70%);
+    opacity: 0.55;
+  }
+
+  .toolbar {
+    @apply flex flex-col sm:flex-row sm:items-center gap-3;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full border border-border
+           bg-surface-elevated px-2.5 py-1 text-xs font-medium text-content-muted;
+  }
+  .chip-active {
+    @apply border-brand-500/40 bg-brand-500/10 text-brand-700 dark:text-brand-300;
+  }
+
+  .dropzone {
+    @apply flex flex-col items-center justify-center gap-1.5 text-center rounded-xl
+           border border-dashed border-border-strong bg-surface-elevated/50 px-4 py-7
+           cursor-pointer transition-[border-color,background-color] duration-150
+           hover:border-brand-500/60 hover:bg-brand-500/5;
+  }
+  .dropzone-active {
+    @apply border-brand-500 bg-brand-500/10;
+  }
+
+  .divider { @apply h-px w-full bg-border/70; }
+
+  .auth-aside {
+    background-image:
+      radial-gradient(70% 60% at 10% 0%, rgb(var(--brand-500) / 0.16), transparent 65%),
+      radial-gradient(60% 50% at 90% 100%, rgb(var(--secondary-500) / 0.12), transparent 65%);
+  }
+
+  .data-list > * + * { @apply border-t border-border/60; }
+
+  .progress {
+    @apply h-1.5 w-full rounded-full bg-surface-sunken overflow-hidden;
+  }
+  .progress-bar {
+    @apply h-full rounded-full bg-brand-500 transition-[width] duration-300;
   }
 }
 

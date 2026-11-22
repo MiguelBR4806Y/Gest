@@ -57,6 +57,9 @@ COLUMNAS_NUEVAS = [
     "ALTER TABLE productos ADD COLUMN IF NOT EXISTS promocion_id INTEGER REFERENCES promociones(id)",
     "ALTER TABLE productos ADD COLUMN IF NOT EXISTS codigo_barras VARCHAR(64)",
     "ALTER TABLE productos ADD COLUMN IF NOT EXISTS costo NUMERIC(12,2) DEFAULT 0",
+    "ALTER TABLE productos ADD COLUMN IF NOT EXISTS descripcion VARCHAR(300)",
+    "ALTER TABLE productos ADD COLUMN IF NOT EXISTS proveedor_id INTEGER REFERENCES proveedores(id) ON DELETE SET NULL",
+    "ALTER TABLE compras ADD COLUMN IF NOT EXISTS idempotency_key VARCHAR(64)",
     "ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS tasa_cambio NUMERIC(12,4) DEFAULT 36.0",
     "ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS tasa_cambio_configurada BOOLEAN DEFAULT FALSE",
     "ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS zona_horaria VARCHAR DEFAULT 'America/Managua'",
@@ -174,6 +177,7 @@ RESTRICCIONES = [
 INDICES = [
     "CREATE INDEX IF NOT EXISTS ix_productos_usuario_nombre ON productos (usuario_id, nombre)",
     "CREATE INDEX IF NOT EXISTS ix_productos_usuario_stock ON productos (usuario_id, stock)",
+    "CREATE INDEX IF NOT EXISTS ix_productos_usuario_proveedor ON productos (usuario_id, proveedor_id)",
     "CREATE UNIQUE INDEX IF NOT EXISTS ix_productos_usuario_codigo ON productos (usuario_id, codigo_barras)",
     "CREATE UNIQUE INDEX IF NOT EXISTS ix_usuarios_reset_hash ON usuarios (reset_token_hash)",
     "CREATE INDEX IF NOT EXISTS ix_clientes_usuario_nombre ON clientes (usuario_id, nombre)",
@@ -192,6 +196,7 @@ INDICES = [
     "CREATE INDEX IF NOT EXISTS ix_ventas_vendedor_fecha ON ventas (vendedor_id, fecha_hora DESC)",
     "CREATE INDEX IF NOT EXISTS ix_proveedores_usuario_nombre ON proveedores (usuario_id, nombre)",
     "CREATE INDEX IF NOT EXISTS ix_compras_usuario_fecha ON compras (usuario_id, fecha DESC)",
+    "CREATE UNIQUE INDEX IF NOT EXISTS ix_compras_idempotencia ON compras (usuario_id, idempotency_key) WHERE idempotency_key IS NOT NULL",
     "CREATE INDEX IF NOT EXISTS ix_compra_items_compra ON compra_items (compra_id)",
     "CREATE INDEX IF NOT EXISTS ix_compra_items_producto ON compra_items (producto_id)",
     "CREATE INDEX IF NOT EXISTS ix_gastos_usuario_fecha ON gastos (usuario_id, fecha DESC)",
@@ -200,6 +205,7 @@ INDICES = [
     "CREATE INDEX IF NOT EXISTS ix_bonos_usuario_fecha ON bonos (usuario_id, fecha)",
     "CREATE INDEX IF NOT EXISTS ix_bonos_persona ON bonos (usuario_id, persona_tipo, persona_id)",
     "CREATE INDEX IF NOT EXISTS ix_vacaciones_persona ON vacaciones (usuario_id, persona_tipo, persona_id)",
+    "CREATE INDEX IF NOT EXISTS ix_etiquetas_pdf_usuario_fecha ON etiquetas_pdf (usuario_id, creado_en DESC)",
 ]
 
 ALFANUM = string.ascii_uppercase + string.digits

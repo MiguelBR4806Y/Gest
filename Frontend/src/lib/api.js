@@ -78,9 +78,13 @@ async function request(method, path, body, opciones = {}) {
  * No se puede usar `<a href>` con estos endpoints: el token viaja en la
  * cabecera Authorization y un enlace no la envía, así que siempre daba 401.
  */
-async function descargarArchivo(path) {
+async function descargarArchivo(path, opciones = {}) {
   const res = await fetch(BASE + path, {
-    headers: { Authorization: "Bearer " + getToken() },
+    ...opciones,
+    headers: {
+      Authorization: "Bearer " + getToken(),
+      ...(opciones.headers || {}),
+    },
   });
 
   if (!res.ok) {
@@ -100,16 +104,28 @@ async function descargarArchivo(path) {
   return { url, nombre, revocar: () => URL.revokeObjectURL(url) };
 }
 
+async function guardarEnlace(url, nombreSugerido, nombre) {
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = nombreSugerido || nombre || "descarga";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
 export const api = {
   get: (path, opciones) => request("GET", path, undefined, opciones),
   post: (path, body, opciones) => request("POST", path, body, opciones),
   put: (path, body, opciones) => request("PUT", path, body, opciones),
   delete: (path, body, opciones) => request("DELETE", path, body, opciones),
 
-  postForm: async (path, formData) => {
+  postForm: async (path, formData, opciones = {}) => {
     const res = await fetch(BASE + path, {
       method: "POST",
-      headers: { Authorization: "Bearer " + getToken() },
+      headers: {
+        Authorization: "Bearer " + getToken(),
+        ...(opciones.headers || {}),
+      },
       body: formData,
     });
     const data = await leerCuerpo(res);
@@ -123,12 +139,18 @@ export const api = {
   /** Descarga y guarda un archivo (PDF o ZIP) con el nombre indicado. */
   descargar: async (path, nombreSugerido) => {
     const { url, nombre, revocar } = await descargarArchivo(path);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = nombreSugerido || nombre || "descarga";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
+    await guardarEnlace(url, nombreSugerido, nombre);
+    setTimeout(revocar, 1000);
+  },
+
+  /** Descarga un archivo generado por un POST con cuerpo JSON. */
+  descargarPost: async (path, body, nombreSugerido) => {
+    const { url, nombre, revocar } = await descargarArchivo(path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    await guardarEnlace(url, nombreSugerido, nombre);
     setTimeout(revocar, 1000);
   },
 

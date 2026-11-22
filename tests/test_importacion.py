@@ -157,7 +157,7 @@ def test_plantilla_descargable(cliente_api, auth_admin):
     r = cliente_api.get("/productos/plantilla-csv", headers=auth_admin.headers)
     assert r.status_code == 200
     assert "text/csv" in r.headers["content-type"]
-    assert r.content.decode("utf-8-sig").startswith("nombre;categoria")
+    assert r.content.decode("utf-8-sig").startswith("nombre;descripcion;categoria")
 
 
 def test_vendedor_no_puede_importar(cliente_api, auth_admin):

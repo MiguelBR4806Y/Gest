@@ -31,6 +31,20 @@ def _validar_promocion(session, promocion_id, usuario_id):
     return promo.id
 
 
+def _validar_proveedor(session, proveedor_id, usuario_id):
+    if proveedor_id is None:
+        return None
+    from Backend.db.models import Proveedor
+
+    existe = session.query(Proveedor.id).filter(
+        Proveedor.id == proveedor_id,
+        Proveedor.usuario_id == usuario_id,
+    ).first()
+    if not existe:
+        raise HTTPException(status_code=400, detail="Proveedor no encontrado")
+    return proveedor_id
+
+
 def _validar_codigo_unico(session, usuario_id, codigo, excluir_id=None):
     """El código de barras es único dentro del negocio, no entre negocios."""
     if not codigo:
@@ -71,7 +85,10 @@ def _serializar(p, tasa=None):
     return {
         "id": p.id,
         "nombre": p.nombre,
+        "descripcion": p.descripcion,
         "categoria": p.categoria,
+        "proveedor_id": p.proveedor_id,
+        "proveedor": p.proveedor.nombre if p.proveedor else None,
         "codigo_barras": p.codigo_barras,
         "stock": p.stock,
         "stock_minimo": p.stock_minimo,
@@ -104,7 +121,7 @@ def listar_productos(
     with get_db() as session:
         tasa = _tasa(session, usuario_id)
         consulta = session.query(Producto).options(
-            joinedload(Producto.promocion)
+            joinedload(Producto.promocion), joinedload(Producto.proveedor)
         ).filter(Producto.usuario_id == usuario_id)
 
         if q:
@@ -124,7 +141,7 @@ def stock_bajo(usuario_id: int = Depends(verificar_token)):
     with get_db() as session:
         tasa = _tasa(session, usuario_id)
         productos = session.query(Producto).options(
-            joinedload(Producto.promocion)
+            joinedload(Producto.promocion), joinedload(Producto.proveedor)
         ).filter(
             Producto.usuario_id == usuario_id,
             Producto.stock <= Producto.stock_minimo,
@@ -153,7 +170,8 @@ MAX_ERRORES_REPORTADOS = 100
 _MARCADOR_SIMULADO = object()
 
 COLUMNAS_CSV = [
-    ("nombre", {"nombre", "producto", "descripcion", "articulo"}),
+    ("nombre", {"nombre", "producto", "articulo"}),
+    ("descripcion", {"descripcion", "detalle"}),
     ("categoria", {"categoria", "rubro", "linea"}),
     ("codigo_barras", {"codigobarras", "codigo", "codigodebarras", "sku", "barra"}),
     ("stock", {"stock", "existencia", "cantidad", "inventario"}),
@@ -163,9 +181,9 @@ COLUMNAS_CSV = [
     ("costo", {"costo", "costocompra", "costounitario"}),
 ]
 
-PLANTILLA_CSV = """nombre;categoria;codigo_barras;stock;stock_minimo;precio;precio_dolar;costo
-Café molido 500g;Abarrotes;7501001234567;25;5;95.00;2.64;70.00
-Pan de molde integral;Panadería;;12;3;55.00;1.53;40.00
+PLANTILLA_CSV = """nombre;descripcion;categoria;codigo_barras;stock;stock_minimo;precio;precio_dolar;costo
+Café molido 500g;Molido oscuro;Abarrotes;7501001234567;25;5;95.00;2.64;70.00
+Pan de molde integral;Integral con semillas;Panadería;;12;3;55.00;1.53;40.00
 """
 
 
@@ -238,6 +256,7 @@ def _importar_filas(session, usuario_id: int, filas, mapa, modo, simular) -> dic
         try:
             datos = {
                 "nombre": _texto_celda(fila, mapa, "nombre"),
+                "descripcion": _texto_celda(fila, mapa, "descripcion"),
                 "categoria": _texto_celda(fila, mapa, "categoria"),
                 "codigo_barras": _texto_celda(fila, mapa, "codigo_barras"),
                 "stock": _texto_celda(fila, mapa, "stock") or 0,
@@ -292,6 +311,7 @@ def _importar_filas(session, usuario_id: int, filas, mapa, modo, simular) -> dic
         try:
             if existente:
                 existente.nombre = producto.nombre
+                existente.descripcion = producto.descripcion
                 existente.categoria = producto.categoria
                 existente.stock = producto.stock
                 existente.stock_minimo = producto.stock_minimo
@@ -309,6 +329,7 @@ def _importar_filas(session, usuario_id: int, filas, mapa, modo, simular) -> dic
                 nuevo = Producto(
                     usuario_id=usuario_id,
                     nombre=producto.nombre,
+                    descripcion=producto.descripcion,
                     categoria=producto.categoria,
                     codigo_barras=producto.codigo_barras,
                     stock=producto.stock,
@@ -388,6 +409,7 @@ def crear_producto(producto: ProductoCrear, usuario_id: int = Depends(verificar_
         p = Producto(
             usuario_id=usuario_id,
             nombre=producto.nombre,
+            descripcion=producto.descripcion,
             categoria=producto.categoria,
             codigo_barras=_validar_codigo_unico(
                 session, usuario_id, producto.codigo_barras
@@ -398,6 +420,7 @@ def crear_producto(producto: ProductoCrear, usuario_id: int = Depends(verificar_
             precio_dolar=pd,
             costo=dinero(producto.costo),
             promocion_id=_validar_promocion(session, producto.promocion_id, usuario_id),
+            proveedor_id=_validar_proveedor(session, producto.proveedor_id, usuario_id),
         )
         session.add(p)
         session.flush()
@@ -412,7 +435,7 @@ def buscar_por_codigo(codigo: str, usuario_id: int = Depends(verificar_token)):
         raise HTTPException(status_code=400, detail="Código inválido")
     with get_db() as session:
         p = session.query(Producto).options(
-            joinedload(Producto.promocion)
+            joinedload(Producto.promocion), joinedload(Producto.proveedor)
         ).filter(
             Producto.usuario_id == usuario_id,
             Producto.codigo_barras == codigo,
@@ -427,7 +450,7 @@ def obtener_producto(id: int, usuario_id: int = Depends(verificar_token)):
     with get_db() as session:
         tasa = _tasa(session, usuario_id)
         p = session.query(Producto).options(
-            joinedload(Producto.promocion)
+            joinedload(Producto.promocion), joinedload(Producto.proveedor)
         ).filter(
             Producto.id == id,
             Producto.usuario_id == usuario_id,
@@ -454,6 +477,7 @@ def editar_producto(id: int, producto: ProductoCrear, usuario_id: int = Depends(
         else:
             pd = dinero(precio / dinero(tasa)) if tasa else dinero(0)
         promocion_id = _validar_promocion(session, producto.promocion_id, usuario_id)
+        proveedor_id = _validar_proveedor(session, producto.proveedor_id, usuario_id)
         codigo_barras = _validar_codigo_unico(
             session, usuario_id, producto.codigo_barras, excluir_id=id
         )
@@ -463,6 +487,7 @@ def editar_producto(id: int, producto: ProductoCrear, usuario_id: int = Depends(
             .where(Producto.id == id, Producto.usuario_id == usuario_id)
             .values(
                 nombre=producto.nombre,
+                descripcion=producto.descripcion,
                 categoria=producto.categoria,
                 codigo_barras=codigo_barras,
                 stock=producto.stock,
@@ -471,6 +496,7 @@ def editar_producto(id: int, producto: ProductoCrear, usuario_id: int = Depends(
                 precio_dolar=pd,
                 costo=dinero(producto.costo),
                 promocion_id=promocion_id,
+                proveedor_id=proveedor_id,
             )
         )
         registrar_evento(
