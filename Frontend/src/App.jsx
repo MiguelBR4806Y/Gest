@@ -1,6 +1,5 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 
-import AuroraBackground from "./components/AuroraBackground";
 import Layout from "./components/Layout";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import ActividadPage from "./pages/ActividadPage";
@@ -36,7 +35,7 @@ export function rutaInicio(user) {
 
 function Cargando() {
   return (
-    <div className="flex items-center justify-center h-screen bg-surface">
+    <div className="flex items-center justify-center h-screen">
       <div className="w-8 h-8 border-2 border-brand-500 border-t-transparent rounded-full animate-spin" />
     </div>
   );
@@ -117,9 +116,7 @@ function AppRoutes() {
 export default function App() {
   return (
     <AuthProvider>
-      <AuroraBackground>
-        <AppRoutes />
-      </AuroraBackground>
+      <AppRoutes />
     </AuthProvider>
   );
 }

@@ -125,6 +125,114 @@ def test_no_se_puede_enganchar_promo_ajena(cliente_api, auth):
     assert r.status_code == 400
 
 
+def test_login_rechaza_cuenta_inactiva(cliente_api, crear_usuario):
+    crear_usuario(usuario="apagada", password="Segura123", activo=False)
+
+    r = cliente_api.post("/auth/login", json={"usuario": "apagada", "password": "Segura123"})
+    assert r.status_code == 403
+    assert "desactivada" in r.json()["detail"]
+
+    # Con contraseña incorrecta sigue siendo 401: no se revela el estado.
+    r2 = cliente_api.post("/auth/login", json={"usuario": "apagada", "password": "otra12345"})
+    assert r2.status_code == 401
+
+
+def test_google_no_vincula_cuenta_local_con_correo_sin_verificar(cliente_api, monkeypatch):
+    from Backend.db.database import SessionLocal
+    from Backend.db.models import Usuario
+    from Backend.routers import auth as auth_module
+    from Backend.routers.auth import hash_password
+
+    with SessionLocal() as session:
+        session.add(
+            Usuario(
+                usuario="victima",
+                password=hash_password("Segura123"),
+                email="victima@example.com",
+                email_verified=False,
+                nombre_negocio="Negocio víctima",
+            )
+        )
+        session.commit()
+
+    class RespuestaFalsa:
+        status_code = 200
+
+        def json(self):
+            return {
+                "email": "victima@example.com",
+                "sub": "google-123",
+                "aud": "cliente-de-prueba",
+                "iss": "accounts.google.com",
+                "email_verified": True,
+            }
+
+    monkeypatch.setattr(auth_module, "GOOGLE_CLIENT_ID", "cliente-de-prueba")
+    monkeypatch.setattr(auth_module.httpx, "get", lambda *a, **k: RespuestaFalsa())
+
+    r = cliente_api.post("/auth/oauth/google", json={"credential": "x" * 30})
+    assert r.status_code == 409
+
+
+def test_borrar_cuenta_limpia_bonos_vacaciones_y_etiquetas(cliente_api, crear_usuario, tmp_path):
+    from datetime import date
+
+    from Backend.db.database import SessionLocal
+    from Backend.db.models import Bono, EtiquetaPdf, Vacacion
+
+    datos = crear_usuario(usuario="dueno_datos", password="Segura123", rol="admin")
+    headers = {"Authorization": f"Bearer {datos['token']}"}
+
+    hoja = tmp_path / "etiquetas.pdf"
+    hoja.write_bytes(b"%PDF-1.4 falso")
+
+    with SessionLocal() as session:
+        session.add(
+            Bono(
+                usuario_id=datos["id"],
+                persona_tipo="empleado",
+                persona_id=1,
+                concepto="Bono de prueba",
+                monto="100.00",
+                fecha=date.today(),
+                recurrente=False,
+                activo=True,
+            )
+        )
+        session.add(
+            Vacacion(
+                usuario_id=datos["id"],
+                persona_tipo="empleado",
+                persona_id=1,
+                fecha_inicio=date.today(),
+                fecha_fin=date.today(),
+                dias=1,
+            )
+        )
+        session.add(
+            EtiquetaPdf(
+                usuario_id=datos["id"],
+                nombre_archivo="etiquetas.pdf",
+                ruta=str(hoja),
+                total_etiquetas=1,
+                hojas=1,
+                total_productos=1,
+            )
+        )
+        session.commit()
+
+    r = cliente_api.request(
+        "DELETE", "/auth/cuenta", json={"password": "Segura123"}, headers=headers
+    )
+    assert r.status_code == 200, r.text
+    assert not hoja.exists()
+
+    with SessionLocal() as session:
+        assert session.query(Bono).count() == 0
+        assert session.query(Vacacion).count() == 0
+        assert session.query(EtiquetaPdf).count() == 0
+
+
 def test_tokens_de_otra_cuenta_no_mezclan_datos(cliente_api, crear_usuario):
     a = crear_usuario("user_a")
     b = crear_usuario("user_b")

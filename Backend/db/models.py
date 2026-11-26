@@ -58,7 +58,7 @@ class Usuario(Base):
     password_cifrada = Column(Text, nullable=True)
     nombre_negocio = Column(String, default="Mi Negocio")
     logo_path = Column(Text, nullable=True)
-    color_acento = Column(String, default="#1D9E75")
+    color_acento = Column(String, default="#3E674A")
     plantilla_pdf_path = Column(Text, nullable=True)
     modo_factura = Column(String, default="basica")
     tasa_cambio = Column(Numeric(12, 4), default=36.0)

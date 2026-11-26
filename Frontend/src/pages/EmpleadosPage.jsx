@@ -269,7 +269,7 @@ export default function EmpleadosPage() {
               { label: "Costo de la empresa", valor: datos.resumen.costo_empresa },
             ].map((m) => (
               <div key={m.label}>
-                <p className="text-[11px] uppercase tracking-wide text-content-subtle">{m.label}</p>
+                <p className="text-[11px] text-content-subtle">{m.label}</p>
                 <p className="text-lg font-semibold tabular text-content mt-0.5">
                   {fmtMoney(m.valor)}
                 </p>

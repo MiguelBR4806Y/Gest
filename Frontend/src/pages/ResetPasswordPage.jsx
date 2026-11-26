@@ -50,22 +50,22 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <div className="min-h-screen bg-surface flex items-center justify-center px-6 py-12">
+    <div className="min-h-screen flex items-center justify-center px-6 py-12">
       <div className="w-full max-w-sm">
         <div className="flex items-center gap-3 mb-9">
           <div
-            className="w-10 h-10 rounded-xl bg-brand-600 flex items-center justify-center"
+            className="w-10 h-10 rounded-md bg-brand-700 flex items-center justify-center"
             style={{ color: "rgb(var(--brand-contrast, 255 255 255))" }}
             aria-hidden="true"
           >
             <KeyRound size={18} />
           </div>
-          <span className="text-lg font-bold text-content">Bravo's Gest</span>
+          <span className="font-display text-lg font-medium text-content">Bravo's Gest</span>
         </div>
 
         {!token ? (
           <div className="space-y-4">
-            <h1 className="text-2xl font-bold text-content">Enlace inválido</h1>
+            <h1 className="font-display text-[1.75rem] font-medium text-content">Enlace inválido</h1>
             <p className="text-sm text-content-muted">
               Falta el token de recuperación. Solicita un enlace nuevo desde la pantalla
               de inicio de sesión.
@@ -76,10 +76,10 @@ export default function ResetPasswordPage() {
           </div>
         ) : listo ? (
           <div className="space-y-4">
-            <div className="w-12 h-12 rounded-xl bg-secondary-500/10 flex items-center justify-center">
+            <div className="w-12 h-12 rounded-md bg-secondary-500/10 flex items-center justify-center">
               <CheckCircle2 size={22} className="text-secondary-600 dark:text-secondary-400" />
             </div>
-            <h1 className="text-2xl font-bold text-content">Contraseña actualizada</h1>
+            <h1 className="font-display text-[1.75rem] font-medium text-content">Contraseña actualizada</h1>
             <p className="text-sm text-content-muted">
               Cerramos todas tus sesiones por seguridad. Inicia sesión con la contraseña
               nueva.
@@ -91,7 +91,7 @@ export default function ResetPasswordPage() {
         ) : (
           <form onSubmit={alEnviar} className="space-y-4" noValidate>
             <div>
-              <h1 className="text-2xl font-bold text-content">Nueva contraseña</h1>
+              <h1 className="font-display text-[1.75rem] font-medium text-content">Nueva contraseña</h1>
               <p className="text-sm text-content-muted mt-1.5">
                 Elige una contraseña de al menos 8 caracteres, con letras y números.
               </p>

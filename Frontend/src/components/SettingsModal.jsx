@@ -14,14 +14,14 @@ import { aplicarColorAcento, esHexValido } from "../lib/color";
 const PERFIL_VACIO = {
   nombre_negocio: "",
   email: "",
-  color_acento: "#1D9E75",
+  color_acento: "#3E674A",
   tasa_cambio: 36,
   zona_horaria: "America/Managua",
 };
 
 const COLORES_SUGERIDOS = [
-  "#1D9E75", "#2563EB", "#7C3AED", "#DB2777",
-  "#EA580C", "#CA8A04", "#0891B2", "#475569",
+  "#3E674A", "#2F4858", "#4A5D7A", "#5C4A6B",
+  "#8A4B3A", "#A4693C", "#8A7B3B", "#4A4238",
 ];
 
 export default function SettingsModal({ open, onClose, seccionInicial = "perfil" }) {
@@ -68,7 +68,7 @@ export default function SettingsModal({ open, onClose, seccionInicial = "perfil"
         setPerfil({
           nombre_negocio: d.nombre_negocio ?? "",
           email: d.email ?? "",
-          color_acento: d.color_acento ?? "#1D9E75",
+          color_acento: d.color_acento ?? "#3E674A",
           tasa_cambio: d.tasa_cambio ?? 36,
           zona_horaria: d.zona_horaria || "America/Managua",
         });
@@ -275,7 +275,7 @@ export default function SettingsModal({ open, onClose, seccionInicial = "perfil"
                   type="color"
                   aria-label="Elegir color de acento"
                   className="w-11 h-11 rounded-lg cursor-pointer border border-border bg-transparent p-0.5"
-                  value={esHexValido(perfil.color_acento) ? perfil.color_acento : "#1D9E75"}
+                  value={esHexValido(perfil.color_acento) ? perfil.color_acento : "#3E674A"}
                   onChange={(e) => set("color_acento", e.target.value.toUpperCase())}
                 />
                 <div className="flex gap-1.5 flex-wrap">

@@ -32,8 +32,8 @@ COPY --chown=app:app Backend/ Backend/
 COPY --from=frontend-builder --chown=app:app /app/frontend/dist Frontend/dist
 COPY --chown=app:app img/ img/
 
-# Directorios de escritura (logos, plantillas y facturas generadas).
-RUN mkdir -p facturas logos plantillas && chown -R app:app /app
+# Directorios de escritura (logos, plantillas, facturas y etiquetas generadas).
+RUN mkdir -p facturas etiquetas logos plantillas && chown -R app:app /app
 
 USER app
 

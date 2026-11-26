@@ -21,9 +21,10 @@ from Backend.routers.auth import crear_token, hash_password  # noqa: E402
 from Backend.security import rate_limiter  # noqa: E402
 
 TABLAS = (
-    "etiquetas_pdf", "enlaces_factura", "gastos", "compra_items", "compras",
-    "proveedores", "empleados", "eventos", "chat_mensajes", "movimientos",
-    "venta_items", "ventas", "productos", "promociones", "clientes", "usuarios",
+    "etiquetas_pdf", "bonos", "vacaciones", "enlaces_factura", "gastos",
+    "compra_items", "compras", "proveedores", "empleados", "eventos",
+    "chat_mensajes", "movimientos", "venta_items", "ventas", "productos",
+    "promociones", "clientes", "usuarios",
 )
 
 

@@ -67,7 +67,7 @@ export default function SalesTrend({ dias = [], cargando = false }) {
         <div className="min-h-[2.5rem]">
           {detalle ? (
             <>
-              <p className="text-xs uppercase tracking-wide text-content-subtle">
+              <p className="text-xs text-content-subtle">
                 {etiquetaDia(detalle.fecha)} · {detalle.fecha}
               </p>
               <p className="text-lg font-bold tabular text-content">
@@ -79,7 +79,7 @@ export default function SalesTrend({ dias = [], cargando = false }) {
             </>
           ) : (
             <>
-              <p className="text-xs uppercase tracking-wide text-content-subtle">
+              <p className="text-xs text-content-subtle">
                 Últimos {dias.length} días
               </p>
               <p className="text-sm text-content-muted">
@@ -187,7 +187,7 @@ export default function SalesTrend({ dias = [], cargando = false }) {
       </svg>
 
       <div
-        className="mt-2 grid text-center text-[10px] font-medium uppercase tracking-wide text-content-subtle"
+        className="mt-2 grid text-center text-[10px] font-medium text-content-subtle"
         style={{ gridTemplateColumns: `repeat(${dias.length}, minmax(0, 1fr))` }}
         aria-hidden="true"
       >

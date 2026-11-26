@@ -223,7 +223,7 @@ export default function GestiPage() {
               ) : (
                 <div className="space-y-5">
                   <div>
-                    <p className="text-xs font-semibold text-content-subtle uppercase tracking-wide mb-1">
+                    <p className="text-xs font-medium text-content-subtle mb-1">
                       Proyección 7 días
                     </p>
                     {predictivos.proyeccion ? (
@@ -239,7 +239,7 @@ export default function GestiPage() {
                   </div>
 
                   <div>
-                    <p className="text-xs font-semibold text-content-subtle uppercase tracking-wide mb-2">
+                    <p className="text-xs font-medium text-content-subtle mb-2">
                       Reabastecer pronto
                     </p>
                     {predictivos.reabastecer.length > 0 ? (
@@ -259,7 +259,7 @@ export default function GestiPage() {
                   </div>
 
                   <div>
-                    <p className="text-xs font-semibold text-content-subtle uppercase tracking-wide mb-2">
+                    <p className="text-xs font-medium text-content-subtle mb-2">
                       Mejores días
                     </p>
                     {predictivos.mejoresDias.length > 0 ? (

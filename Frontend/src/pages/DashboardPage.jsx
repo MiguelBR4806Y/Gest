@@ -106,7 +106,7 @@ export default function DashboardPage() {
       <div className="page-hero">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="min-w-0">
-            <p className="text-xs font-semibold uppercase tracking-wider text-content-subtle">
+            <p className="text-xs font-medium text-content-subtle">
               {user?.nombre_negocio || "Mi negocio"} ·{" "}
               {new Date().toLocaleDateString("es-NI", {
                 weekday: "long",
@@ -115,7 +115,7 @@ export default function DashboardPage() {
                 timeZone: user?.zona_horaria || "America/Managua",
               })}
             </p>
-            <h1 className="text-2xl xl:text-[1.75rem] font-bold text-content tracking-tight mt-1">
+            <h1 className="font-display text-[1.9rem] xl:text-[2.15rem] font-medium text-content mt-1">
               Hola, {user?.usuario}
             </h1>
             <p className="text-sm text-content-muted mt-1">

@@ -28,7 +28,13 @@ from Backend.db.database import get_db
 from Backend.db.models import EnlaceFactura, Usuario
 from Backend.dinero import dinero
 from Backend.routers.auth import requiere_admin, requiere_modulo, verificar_token
-from Backend.security import es_color_hex, escapar_xml, limitar, sanear_texto
+from Backend.security import (
+    es_color_hex,
+    escapar_xml,
+    limitar,
+    nombre_carpeta,
+    sanear_texto,
+)
 from Backend.services.email_service import enviar_factura, smtp_configurado
 from Backend.tiempo import ZONA_POR_DEFECTO, a_local
 
@@ -68,19 +74,13 @@ def formatear_fecha_hora(fecha_hora_str, zona=ZONA_POR_DEFECTO) -> str:
     return dt.strftime("%d/%m/%Y %I:%M %p")
 
 
-def sanitizar_nombre_carpeta(nombre: str) -> str:
-    limpio = re.sub(r"[^\w\s-]", "", nombre or "").strip()
-    limpio = re.sub(r"\s+", "_", limpio)
-    return limpio or "Negocio"
-
-
 def carpeta_destino(nombre_negocio: str, fecha_local: datetime) -> str:
     from datetime import timedelta
 
     inicio_semana = fecha_local - timedelta(days=fecha_local.weekday())
     fin_semana = inicio_semana + timedelta(days=6)
 
-    nombre_negocio_seguro = sanitizar_nombre_carpeta(nombre_negocio)
+    nombre_negocio_seguro = nombre_carpeta(nombre_negocio)
     nombre_semana = f"Semana_{inicio_semana.strftime('%Y-%m-%d')}_a_{fin_semana.strftime('%Y-%m-%d')}"
     nombre_dia = DIAS_ES[fecha_local.weekday()]
 

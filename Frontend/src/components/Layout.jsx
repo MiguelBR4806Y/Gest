@@ -227,7 +227,7 @@ export default function Layout({ children }) {
       {/* Cabecera del sidebar */}
       <div className={`flex items-center gap-3 border-b border-border h-16 shrink-0 ${compacto ? "justify-center px-2" : "px-4"}`}>
         <div
-          className="w-9 h-9 rounded-lg bg-brand-600 flex items-center justify-center font-bold text-sm shrink-0 shadow-glow-sm"
+          className="w-9 h-9 rounded-md bg-brand-700 flex items-center justify-center font-display font-semibold text-sm shrink-0"
           style={{ color: "rgb(var(--brand-contrast, 255 255 255))" }}
           aria-hidden="true"
         >
@@ -235,7 +235,7 @@ export default function Layout({ children }) {
         </div>
         {!compacto && (
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-semibold text-content truncate">
+            <p className="font-display text-[15px] font-medium text-content truncate">
               {user?.nombre_negocio || "Mi Negocio"}
             </p>
             <p className="text-xs text-content-subtle truncate">
@@ -273,7 +273,7 @@ export default function Layout({ children }) {
                   aria-expanded={abierto}
                   title={abierto ? `Ocultar ${grupo.grupo}` : `Mostrar ${grupo.grupo}`}
                   className={`group flex w-full items-center gap-1.5 rounded-md px-3 py-1.5
-                              text-[10px] font-semibold uppercase tracking-[0.12em]
+                              text-[11px] font-medium tracking-normal
                               transition-colors hover:bg-surface-hover ${
                                 contieneRuta && !abierto
                                   ? "text-brand-700 dark:text-brand-300"
@@ -363,7 +363,7 @@ export default function Layout({ children }) {
   );
 
   return (
-    <div className="flex h-screen bg-surface overflow-hidden">
+    <div className="flex h-screen overflow-hidden">
       {/* Sidebar fijo en escritorio */}
       <aside
         className={`hidden lg:flex flex-col shrink-0 transition-[width] duration-200 ${
@@ -421,7 +421,7 @@ export default function Layout({ children }) {
             className="lg:hidden"
           />
 
-          <h1 className="text-sm font-semibold text-content truncate">{titulo}</h1>
+          <h1 className="font-display text-[15px] font-medium text-content truncate">{titulo}</h1>
           <span className="hidden md:block text-xs text-content-subtle capitalize truncate">
             {fechaHoy}
           </span>
@@ -440,7 +440,7 @@ export default function Layout({ children }) {
               aria-label="Abrir configuración de la cuenta"
             >
               <span
-                className="w-7 h-7 rounded-full bg-brand-600 flex items-center justify-center text-xs font-semibold"
+                className="w-7 h-7 rounded-md bg-brand-700 flex items-center justify-center text-xs font-semibold"
                 style={{ color: "rgb(var(--brand-contrast, 255 255 255))" }}
                 aria-hidden="true"
               >
@@ -449,7 +449,7 @@ export default function Layout({ children }) {
               <span className="hidden sm:block text-sm text-content-muted max-w-[10rem] truncate">
                 {user?.usuario}
                 {user?.rol === "vendedor" && (
-                  <span className="ml-1.5 text-[10px] uppercase tracking-wide text-content-subtle">
+                  <span className="ml-1.5 text-[10px] text-content-subtle">
                     vendedor
                   </span>
                 )}

@@ -63,7 +63,8 @@ export default {
         ring: "rgb(var(--ring) / <alpha-value>)",
       },
       fontFamily: {
-        sans: ["Inter", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
+        sans: ["Instrument Sans", "Inter", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
+        display: ["Fraunces", "Georgia", "Cambria", "serif"],
       },
       borderRadius: {
         md: "calc(0.625rem - 2px)",

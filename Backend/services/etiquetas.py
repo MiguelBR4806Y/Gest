@@ -9,7 +9,6 @@ from __future__ import annotations
 import io
 import json
 import os
-import re
 import secrets
 import string
 import uuid
@@ -22,7 +21,7 @@ from sqlalchemy import update
 
 from Backend.db.models import EtiquetaPdf, Producto
 from Backend.dinero import a_texto, dinero
-from Backend.security import dentro_de, sanear_texto
+from Backend.security import dentro_de, nombre_carpeta, sanear_texto
 from Backend.tiempo import ahora_local
 
 ETIQUETAS_DIR = "etiquetas"
@@ -261,12 +260,6 @@ def _dibujar_etiqueta(
         c.drawRightString(x + ancho - padding, y + 8, negocio)
 
 
-def _nombre_carpeta(nombre: str) -> str:
-    limpio = re.sub(r"[^\w\s-]", "", nombre or "").strip()
-    limpio = re.sub(r"\s+", "_", limpio)
-    return limpio or "Negocio"
-
-
 def guardar_hoja(
     session,
     usuario_id: int,
@@ -279,7 +272,7 @@ def guardar_hoja(
     fecha_local = ahora_local(zona_horaria)
     carpeta = os.path.join(
         ETIQUETAS_DIR,
-        _nombre_carpeta(nombre_negocio),
+        nombre_carpeta(nombre_negocio),
         fecha_local.strftime("%Y-%m-%d"),
     )
     os.makedirs(carpeta, exist_ok=True)

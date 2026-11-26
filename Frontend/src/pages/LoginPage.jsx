@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  Eye, EyeOff, Loader2, Moon, Package, ShoppingCart, Sparkles, Sun, Users,
+  Eye, EyeOff, Loader2, MessagesSquare, Moon, Package, ShoppingCart, Sun, Users,
 } from "lucide-react";
 
 import Modal from "../components/Modal";
@@ -17,7 +17,7 @@ const CARACTERISTICAS = [
   { icon: Package, titulo: "Inventario", texto: "Control de stock con alertas automáticas de escasez." },
   { icon: ShoppingCart, titulo: "Ventas", texto: "Registra ventas y consulta métricas y proyecciones." },
   { icon: Users, titulo: "Clientes", texto: "Cartera, créditos e historial de compras." },
-  { icon: Sparkles, titulo: "Gesti IA", texto: "Pregúntale a Gesti sobre tu negocio en lenguaje natural." },
+  { icon: MessagesSquare, titulo: "Gesti IA", texto: "Pregúntale a Gesti sobre tu negocio en lenguaje natural." },
 ];
 
 const FORM_INICIAL = {
@@ -167,13 +167,13 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-surface flex">
+    <div className="min-h-screen flex">
       <button
         type="button"
         onClick={ciclarTema}
         aria-label={esOscuro ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
-        className="fixed top-4 right-4 z-50 btn-icon w-10 h-10 rounded-xl bg-surface-card
-                   border border-border shadow-soft hover:shadow-md"
+        className="fixed top-4 right-4 z-50 btn-icon w-10 h-10 rounded-lg bg-surface-card
+                   border border-border-strong shadow-soft"
       >
         {esOscuro ? <Sun size={17} aria-hidden="true" /> : <Moon size={17} aria-hidden="true" />}
       </button>
@@ -181,35 +181,33 @@ export default function LoginPage() {
       {/* Panel de presentación (solo escritorio) */}
       <aside className="hidden lg:flex flex-col flex-1 px-14 xl:px-20 py-14 justify-between border-r border-border auth-aside">
         <div>
-          <div className="flex items-center gap-3 mb-14">
+          <div className="flex items-center gap-3 mb-16">
             <div
-              className="w-10 h-10 rounded-xl bg-brand-600 flex items-center justify-center font-bold shadow-glow-sm"
+              className="w-10 h-10 rounded-md bg-brand-700 flex items-center justify-center font-display font-semibold"
               style={{ color: "rgb(var(--brand-contrast, 255 255 255))" }}
               aria-hidden="true"
             >
               BG
             </div>
-            <span className="text-lg font-bold text-content">Bravo's Gest</span>
+            <span className="font-display text-lg font-medium text-content">Bravo's Gest</span>
           </div>
 
-          <h1 className="text-4xl xl:text-5xl font-bold text-content leading-[1.15] tracking-tight mb-4">
+          <h1 className="font-display text-[2.75rem] xl:text-[3.25rem] font-medium text-content leading-[1.06] mb-5 max-w-xl">
             Gestiona tu negocio
             <br />
             sin perder el control.
           </h1>
-          <p className="text-content-muted text-base leading-relaxed mb-12 max-w-md">
+          <p className="text-content-muted text-[15px] leading-relaxed mb-12 max-w-md">
             Inventario, ventas, clientes y facturación en un solo lugar, con Gesti analizando tus datos.
           </p>
 
-          <ul className="grid gap-5 max-w-md">
+          <ul className="max-w-md border-t border-border/70">
             {CARACTERISTICAS.map(({ icon: Icon, titulo, texto }) => (
-              <li key={titulo} className="flex items-start gap-3.5">
-                <div className="w-9 h-9 rounded-lg bg-surface-elevated border border-border flex items-center justify-center shrink-0">
-                  <Icon size={17} className="text-brand-600 dark:text-brand-300" aria-hidden="true" />
-                </div>
+              <li key={titulo} className="flex items-start gap-3 py-4 border-b border-border/70">
+                <Icon size={16} className="mt-0.5 text-brand-600 dark:text-brand-300 shrink-0" aria-hidden="true" />
                 <div>
-                  <p className="text-sm font-semibold text-content">{titulo}</p>
-                  <p className="text-sm text-content-muted">{texto}</p>
+                  <p className="text-sm font-medium text-content">{titulo}</p>
+                  <p className="text-[13px] text-content-muted leading-relaxed">{texto}</p>
                 </div>
               </li>
             ))}
@@ -225,17 +223,17 @@ export default function LoginPage() {
       <div className="flex flex-col items-center justify-center w-full lg:w-[440px] shrink-0 px-6 sm:px-10 py-12">
         <div className="flex items-center gap-3 mb-9 lg:hidden">
           <div
-            className="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center font-bold text-sm"
+            className="w-9 h-9 rounded-md bg-brand-700 flex items-center justify-center font-display font-semibold text-sm"
             style={{ color: "rgb(var(--brand-contrast, 255 255 255))" }}
             aria-hidden="true"
           >
             BG
           </div>
-          <span className="text-lg font-bold text-content">Bravo's Gest</span>
+          <span className="font-display text-lg font-medium text-content">Bravo's Gest</span>
         </div>
 
         <div className="w-full max-w-sm">
-          <h2 className="text-2xl font-bold text-content tracking-tight">
+          <h2 className="font-display text-[1.75rem] font-medium text-content leading-tight">
             {modo === "login" ? "Bienvenido de vuelta" : "Crea tu cuenta"}
           </h2>
           <p className="text-sm text-content-muted mt-1.5 mb-7">

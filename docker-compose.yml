@@ -21,6 +21,9 @@ services:
       - "8000:8000"
     volumes:
       - facturas_data:/app/facturas
+      - etiquetas_data:/app/etiquetas
+      - logos_data:/app/logos
+      - plantillas_data:/app/plantillas
       - img_data:/app/img
     env_file:
       - .env
@@ -35,4 +38,7 @@ services:
 volumes:
   pgdata:
   facturas_data:
+  etiquetas_data:
+  logos_data:
+  plantillas_data:
   img_data:

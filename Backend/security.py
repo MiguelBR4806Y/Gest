@@ -209,6 +209,17 @@ def dentro_de(raiz: str, ruta: str) -> bool:
     return ruta_abs == raiz_abs or ruta_abs.startswith(raiz_abs + os.sep)
 
 
+def nombre_carpeta(nombre: str | None) -> str:
+    """Nombre de carpeta estable a partir del nombre del negocio.
+
+    Compartido por facturas y etiquetas para que ambos guarden en el mismo
+    sitio y el borrado de cuenta pueda localizar esas carpetas.
+    """
+    limpio = re.sub(r"[^\w\s-]", "", nombre or "").strip()
+    limpio = re.sub(r"\s+", "_", limpio)
+    return limpio or "Negocio"
+
+
 # ─────────────────────────────────────────────────────────────
 # Sanitización de texto
 # ─────────────────────────────────────────────────────────────

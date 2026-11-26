@@ -3,6 +3,7 @@ import logging
 import os
 import re
 import secrets
+import shutil
 from datetime import datetime, timedelta, timezone
 from typing import NamedTuple, Optional
 
@@ -17,12 +18,14 @@ from sqlalchemy import or_
 from Backend.auditoria import registrar_evento
 from Backend.db.database import get_db
 from Backend.db.models import (
+    Bono,
     ChatMensaje,
     Cliente,
     Compra,
     CompraItem,
     Empleado,
     EnlaceFactura,
+    EtiquetaPdf,
     Evento,
     Gasto,
     Movimiento,
@@ -30,6 +33,7 @@ from Backend.db.models import (
     Promocion,
     Proveedor,
     Usuario,
+    Vacacion,
     Venta,
     VentaItem,
 )
@@ -52,6 +56,7 @@ from Backend.security import (
     leer_subida_segura,
     limitar,
     nombre_archivo_seguro,
+    nombre_carpeta,
     rate_limiter,
     sanear_texto,
     validar_password,
@@ -477,6 +482,17 @@ def login(datos: LoginData, request: Request):
             logger.info("Login fallido para %r desde %s", datos.usuario, ip_cliente(request))
             raise HTTPException(status_code=401, detail="Usuario o contraseña incorrectos")
 
+        # Se comprueba después de validar la contraseña para no revelar el
+        # estado de la cuenta a quien no la conoce.
+        if usuario.activo is False:
+            logger.info(
+                "Login de cuenta desactivada %r desde %s", datos.usuario, ip_cliente(request)
+            )
+            raise HTTPException(
+                status_code=403,
+                detail="Esta cuenta está desactivada. Contacta al administrador.",
+            )
+
         rate_limiter.limpiar("login", ip_cliente(request))
         return usuario_a_respuesta(usuario, session)
 
@@ -517,6 +533,31 @@ def login_google(datos: GoogleOAuthData):
     with get_db() as session:
         usuario = session.query(Usuario).filter(Usuario.email == email).first()
         if usuario:
+            if usuario.activo is False:
+                raise HTTPException(
+                    status_code=403,
+                    detail="Esta cuenta está desactivada. Contacta al administrador.",
+                )
+            # No se vincula automáticamente una cuenta local con el correo sin
+            # verificar: quien registró ese correo sin demostrar que es suyo
+            # podría quedarse con la cuenta al entrar con Google (pre-hijacking).
+            if not usuario.email_verified:
+                raise HTTPException(
+                    status_code=409,
+                    detail=(
+                        "Ya existe una cuenta con ese correo. Verifícalo desde tu "
+                        "cuenta y vuelve a intentarlo."
+                    ),
+                )
+            # El mismo correo puede pertenecer a otra identidad de Google.
+            if (
+                usuario.provider == "google"
+                and usuario.provider_id
+                and usuario.provider_id != google_id
+            ):
+                raise HTTPException(
+                    status_code=409, detail="El correo ya está asociado a otra cuenta"
+                )
             return usuario_a_respuesta(usuario, session)
 
         base = sanear_texto(email.split("@")[0], 60) or "usuario"
@@ -808,6 +849,23 @@ def eliminar_cuenta(datos: EliminarCuentaData, sesion: SesionActual = Depends(se
 
         archivos = [ruta for ruta in (u.logo_path, u.plantilla_pdf_path) if ruta]
 
+        # Los PDFs de etiquetas tienen fila propia y archivo en disco; sin
+        # borrarlos, la FK impide eliminar la cuenta y quedan huérfanos.
+        hojas = session.query(EtiquetaPdf.ruta).filter(
+            EtiquetaPdf.usuario_id == usuario_id
+        ).all()
+        archivos.extend(ruta for (ruta,) in hojas if ruta)
+
+        # La carpeta de facturas se comparte por nombre de negocio, así que
+        # solo se elimina si ningún otro negocio apunta a ella.
+        carpeta_facturas = os.path.join("facturas", nombre_carpeta(u.nombre_negocio))
+        borrar_facturas = not any(
+            nombre_carpeta(nombre) == nombre_carpeta(u.nombre_negocio)
+            for (nombre,) in session.query(Usuario.nombre_negocio)
+            .filter(Usuario.id != usuario_id)
+            .all()
+        )
+
         # Las cuentas de vendedores no tienen datos propios: se borran con el
         # negocio, o la cuenta del admin quedaría sin forma de eliminarse.
         hijos = [
@@ -853,6 +911,9 @@ def eliminar_cuenta(datos: EliminarCuentaData, sesion: SesionActual = Depends(se
         session.query(Producto).filter(Producto.usuario_id == usuario_id).delete()
         session.query(Cliente).filter(Cliente.usuario_id == usuario_id).delete()
         session.query(Promocion).filter(Promocion.usuario_id == usuario_id).delete()
+        session.query(Bono).filter(Bono.usuario_id == usuario_id).delete()
+        session.query(Vacacion).filter(Vacacion.usuario_id == usuario_id).delete()
+        session.query(EtiquetaPdf).filter(EtiquetaPdf.usuario_id == usuario_id).delete()
         session.delete(u)
 
     for ruta in archivos:
@@ -861,6 +922,9 @@ def eliminar_cuenta(datos: EliminarCuentaData, sesion: SesionActual = Depends(se
                 os.remove(ruta)
         except OSError:
             logger.warning("No se pudo borrar el archivo %s", ruta)
+
+    if borrar_facturas:
+        shutil.rmtree(carpeta_facturas, ignore_errors=True)
 
     return {"mensaje": "Cuenta y todos sus datos eliminados correctamente"}
 

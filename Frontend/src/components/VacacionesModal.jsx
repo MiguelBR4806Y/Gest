@@ -129,7 +129,7 @@ export default function VacacionesModal({ persona, open, onClose, onCambio }) {
               { label: "Valor", valor: fmtMoney(saldo?.valor_dias ?? 0) },
             ].map((m) => (
               <div key={m.label} className="rounded-lg border border-border p-2.5">
-                <p className="text-[10px] uppercase tracking-wide text-content-subtle">{m.label}</p>
+                <p className="text-[10px] text-content-subtle">{m.label}</p>
                 <p className={`tabular mt-0.5 ${m.fuerte ? "text-lg font-bold text-content" : "text-sm text-content"}`}>
                   {m.valor}
                 </p>
