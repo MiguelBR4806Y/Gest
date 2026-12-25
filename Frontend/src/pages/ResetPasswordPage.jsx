@@ -65,7 +65,7 @@ export default function ResetPasswordPage() {
 
         {!token ? (
           <div className="space-y-4">
-            <h1 className="font-display text-[1.75rem] font-medium text-content">Enlace inválido</h1>
+            <h1 className="font-display text-[1.5rem] font-semibold text-content">Enlace inválido</h1>
             <p className="text-sm text-content-muted">
               Falta el token de recuperación. Solicita un enlace nuevo desde la pantalla
               de inicio de sesión.
@@ -79,7 +79,7 @@ export default function ResetPasswordPage() {
             <div className="w-12 h-12 rounded-md bg-secondary-500/10 flex items-center justify-center">
               <CheckCircle2 size={22} className="text-secondary-600 dark:text-secondary-400" />
             </div>
-            <h1 className="font-display text-[1.75rem] font-medium text-content">Contraseña actualizada</h1>
+            <h1 className="font-display text-[1.5rem] font-semibold text-content">Contraseña actualizada</h1>
             <p className="text-sm text-content-muted">
               Cerramos todas tus sesiones por seguridad. Inicia sesión con la contraseña
               nueva.
@@ -91,7 +91,7 @@ export default function ResetPasswordPage() {
         ) : (
           <form onSubmit={alEnviar} className="space-y-4" noValidate>
             <div>
-              <h1 className="font-display text-[1.75rem] font-medium text-content">Nueva contraseña</h1>
+              <h1 className="font-display text-[1.5rem] font-semibold text-content">Nueva contraseña</h1>
               <p className="text-sm text-content-muted mt-1.5">
                 Elige una contraseña de al menos 8 caracteres, con letras y números.
               </p>

@@ -30,7 +30,7 @@ function Burbuja({ role, texto }) {
         {esUsuario ? "Tú" : "G"}
       </span>
       <p
-        className={`max-w-[85%] text-sm px-3.5 py-2.5 rounded-2xl leading-relaxed whitespace-pre-wrap break-words ${
+        className={`max-w-[85%] text-sm px-3.5 py-2.5 rounded-lg leading-relaxed whitespace-pre-wrap break-words ${
           esUsuario
             ? "bg-brand-500/15 text-content rounded-tr-sm"
             : "bg-surface-elevated text-content rounded-tl-sm"
@@ -111,7 +111,7 @@ export default function GestiPage() {
     <div className="space-y-6 animate-fade-in">
       <div className="page-header">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-brand-500/10 flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-lg bg-brand-500/10 flex items-center justify-center shrink-0">
             <Bot size={20} className="text-brand-600 dark:text-brand-300" aria-hidden="true" />
           </div>
           <div>
@@ -163,7 +163,7 @@ export default function GestiPage() {
                         G
                       </span>
                       <span
-                        className="bg-surface-elevated px-4 py-3 rounded-2xl rounded-tl-sm"
+                        className="bg-surface-elevated px-4 py-3 rounded-lg rounded-tl-sm"
                         role="status"
                         aria-label="Gesti está escribiendo"
                       >

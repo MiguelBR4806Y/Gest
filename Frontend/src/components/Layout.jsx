@@ -71,9 +71,9 @@ const NAV = [
 // Accesos del pulgar para móvil: el resto vive en el drawer.
 const NAV_MOVIL = [
   { to: "/dashboard", icon: LayoutDashboard, label: "Inicio", soloAdmin: true },
-  { to: "/ventas", icon: ShoppingCart, label: "Ventas" },
-  { to: "/inventario", icon: Package, label: "Stock" },
-  { to: "/clientes", icon: Users, label: "Clientes" },
+  { to: "/ventas", icon: ShoppingCart, label: "Ventas", modulo: "ventas" },
+  { to: "/inventario", icon: Package, label: "Stock", modulo: "ventas" },
+  { to: "/clientes", icon: Users, label: "Clientes", modulo: "ventas" },
 ];
 
 const TEMA_ETIQUETA = { system: "Tema del sistema", dark: "Modo oscuro", light: "Modo claro" };
@@ -101,18 +101,32 @@ export default function Layout({ children }) {
   // El vendedor solo ve Ventas e Inventario; contabilidad y RRHH aparecen si
   // la cuenta tiene el módulo. Lo que no se ve, el backend igual lo rechaza.
   const navVisible = useMemo(() => {
-    const visible = (item) =>
-      esAdmin || (item.modulo ? puede(item.modulo) : !item.soloAdmin);
+    // Los ítems heredan el módulo de su grupo: antes solo miraban su propio
+    // `modulo` (inexistente) y una cuenta con un solo módulo veía casi todo.
+    const grupoVisible = (g) => {
+      if (esAdmin) return true;
+      if (g.soloAdmin) return false;
+      return g.modulo ? puede(g.modulo) : true;
+    };
+    const itemVisible = (g, item) => {
+      if (esAdmin) return true;
+      if (item.soloAdmin) return false;
+      const modulo = item.modulo ?? g.modulo;
+      return modulo ? puede(modulo) : true;
+    };
 
-    return NAV.filter((g) => esAdmin || !g.soloAdmin || (g.modulo && puede(g.modulo)))
-      .map((g) => ({ ...g, items: g.items.filter(visible) }))
+    return NAV.filter(grupoVisible)
+      .map((g) => ({ ...g, items: g.items.filter((i) => itemVisible(g, i)) }))
       .filter((g) => g.items.length > 0);
   }, [esAdmin, puede]);
 
   const navPlanoVisible = useMemo(() => navVisible.flatMap((g) => g.items), [navVisible]);
   const navMovilVisible = useMemo(
-    () => NAV_MOVIL.filter((i) => esAdmin || !i.soloAdmin),
-    [esAdmin]
+    () =>
+      NAV_MOVIL.filter(
+        (i) => esAdmin || (!i.soloAdmin && (i.modulo ? puede(i.modulo) : true))
+      ),
+    [esAdmin, puede]
   );
   const [drawerAbierto, setDrawerAbierto] = useState(false);
   const [colapsado, setColapsado] = useState(
@@ -379,7 +393,7 @@ export default function Layout({ children }) {
         aria-hidden={!drawerAbierto}
       >
         <div
-          className={`absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity duration-200 ${
+          className={`absolute inset-0 bg-black/50 transition-opacity duration-200 ${
             drawerAbierto ? "opacity-100" : "opacity-0"
           }`}
           onClick={() => setDrawerAbierto(false)}
@@ -484,7 +498,7 @@ export default function Layout({ children }) {
       </div>
 
       <nav
-        className="lg:hidden fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface-card/95 backdrop-blur-md"
+        className="lg:hidden fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface-card"
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
         aria-label="Navegación rápida"
       >
@@ -548,7 +562,7 @@ function Aviso({ icon: Icon, titulo, texto, accionLabel, onAccion, onCerrar, ton
 
   return (
     <div
-      className={`mb-5 p-3.5 rounded-xl border flex items-start gap-3 ${clases}`}
+      className={`mb-5 p-3.5 rounded-lg border flex items-start gap-3 ${clases}`}
       role="status"
     >
       <Icon size={17} className="shrink-0 mt-0.5" aria-hidden="true" />

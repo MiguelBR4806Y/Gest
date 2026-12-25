@@ -102,7 +102,7 @@ export default function Modal({ title, open, onClose, children, size = "md", foo
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
       <div
-        className="absolute inset-0 bg-black/60 backdrop-blur-sm animate-fade-in"
+        className="absolute inset-0 bg-black/50 animate-fade-in"
         onClick={cerrar}
         aria-hidden="true"
       />
@@ -113,7 +113,7 @@ export default function Modal({ title, open, onClose, children, size = "md", foo
         aria-labelledby={title ? idTitulo : undefined}
         tabIndex={-1}
         className={`relative w-full ${TAMANOS[size] ?? TAMANOS.md} bg-surface-card border border-border
-                    rounded-t-2xl sm:rounded-2xl shadow-lg animate-slide-up outline-none
+                    rounded-t-lg sm:rounded-lg shadow-lg animate-slide-up outline-none
                     max-h-[92vh] flex flex-col`}
       >
         <div className="flex items-start justify-between gap-4 px-5 sm:px-6 py-4 border-b border-border/60 shrink-0">

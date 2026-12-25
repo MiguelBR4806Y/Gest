@@ -579,7 +579,7 @@ export default function EmpleadosPage() {
           </Field>
 
           {!editando && (
-            <div className="rounded-xl border border-border p-4 space-y-3">
+            <div className="rounded-lg border border-border p-4 space-y-3">
               <Checkbox
                 label="Dar acceso al sistema"
                 checked={form.dar_acceso}

@@ -88,6 +88,7 @@ export default function InventarioPage() {
   }, [cargar]);
 
   function abrirNuevo() {
+    if (!esAdmin) return;
     setEditando(null);
     setForm(VACIO);
     setAbierta(true);
@@ -281,9 +282,11 @@ export default function InventarioPage() {
               </Button>
             </>
           )}
-          <Button icon={Plus} onClick={abrirNuevo}>
-            Agregar producto
-          </Button>
+          {esAdmin && (
+            <Button icon={Plus} onClick={abrirNuevo}>
+              Agregar producto
+            </Button>
+          )}
         </div>
       </div>
 
@@ -334,7 +337,7 @@ export default function InventarioPage() {
                   : "Prueba con otro término de búsqueda."
               }
               action={
-                productos.length === 0 && (
+                productos.length === 0 && esAdmin && (
                   <Button size="sm" icon={Plus} onClick={abrirNuevo}>
                     Agregar producto
                   </Button>
@@ -730,7 +733,7 @@ export default function InventarioPage() {
               setImportAbierta(false);
               navigate("/recepciones");
             }}
-            className="w-full text-left rounded-xl border border-brand-500/30 bg-brand-500/5 p-3.5 hover:bg-brand-500/10 transition-colors"
+            className="w-full text-left rounded-lg border border-brand-500/30 bg-brand-500/5 p-3.5 hover:bg-brand-500/10 transition-colors"
           >
             <p className="text-sm font-semibold text-content flex items-center gap-2">
               <Truck size={15} className="text-brand-600 dark:text-brand-300" aria-hidden="true" />
@@ -772,7 +775,7 @@ export default function InventarioPage() {
           </Field>
 
           {importInforme && (
-            <div className="rounded-xl border border-border bg-surface-elevated/50 p-4 space-y-3">
+            <div className="rounded-lg border border-border bg-surface-elevated/50 p-4 space-y-3">
               <div className="flex flex-wrap gap-1.5">
                 <span className="badge-green">{importInforme.creados} creados</span>
                 <span className="badge-blue">{importInforme.actualizados} actualizados</span>

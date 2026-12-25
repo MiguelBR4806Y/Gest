@@ -116,7 +116,7 @@ export default function VacacionesModal({ persona, open, onClose, onCambio }) {
         {cargando && !saldo ? (
           <TableSkeleton filas={2} columnas={3} />
         ) : saldo && !saldo.configurado ? (
-          <div className="rounded-xl border border-accent-500/30 bg-accent-500/5 p-4 text-sm text-content-muted">
+          <div className="rounded-lg border border-accent-500/30 bg-accent-500/5 p-4 text-sm text-content-muted">
             Falta la <span className="font-medium text-content">fecha de ingreso</span> de esta
             persona. Configúrala en su ficha para calcular las vacaciones.
           </div>
@@ -139,7 +139,7 @@ export default function VacacionesModal({ persona, open, onClose, onCambio }) {
         )}
 
         {saldo?.configurado && (
-          <form onSubmit={registrar} className="rounded-xl border border-border p-3.5 space-y-3">
+          <form onSubmit={registrar} className="rounded-lg border border-border p-3.5 space-y-3">
             <div className="flex items-center gap-2 text-sm font-medium text-content">
               <Palmtree size={16} className="text-content-muted" aria-hidden="true" />
               Registrar días tomados

@@ -120,7 +120,7 @@ export default function EnviarFacturaModal({ venta, open, onClose }) {
         )}
 
         {enlace && (
-          <div className="rounded-xl border border-border bg-surface-elevated/50 p-3 space-y-1.5">
+          <div className="rounded-lg border border-border bg-surface-elevated/50 p-3 space-y-1.5">
             <p className="text-xs font-semibold text-content-muted">Enlace de descarga</p>
             <code className="block text-xs break-all font-mono text-content">{enlace.url}</code>
             <p className="text-[11px] text-content-subtle">

@@ -69,7 +69,7 @@ def test_vendedor_no_crea_ni_edita_productos(cliente_api, auth_admin):
     ).status_code == 403
 
 
-def test_vendedor_no_edita_clientes_ni_abona(cliente_api, auth_admin):
+def test_vendedor_crea_clientes_pero_no_los_edita_ni_abona(cliente_api, auth_admin):
     cliente = cliente_api.post(
         "/clientes/", json={"nombre": "Cliente", "credito_limite": "100"},
         headers=auth_admin.headers,
@@ -79,7 +79,7 @@ def test_vendedor_no_edita_clientes_ni_abona(cliente_api, auth_admin):
     assert cliente_api.get("/clientes/", headers=headers).status_code == 200
     assert cliente_api.post(
         "/clientes/", json={"nombre": "Otro"}, headers=headers
-    ).status_code == 403
+    ).status_code == 200
     assert cliente_api.put(
         f"/clientes/{cliente['id']}", json={"nombre": "X"}, headers=headers
     ).status_code == 403

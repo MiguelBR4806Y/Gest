@@ -192,7 +192,7 @@ export default function LoginPage() {
             <span className="font-display text-lg font-medium text-content">Bravo's Gest</span>
           </div>
 
-          <h1 className="font-display text-[2.75rem] xl:text-[3.25rem] font-medium text-content leading-[1.06] mb-5 max-w-xl">
+          <h1 className="font-display text-[2.25rem] xl:text-[2.6rem] font-semibold text-content leading-[1.1] tracking-[-0.03em] mb-5 max-w-xl">
             Gestiona tu negocio
             <br />
             sin perder el control.
@@ -233,7 +233,7 @@ export default function LoginPage() {
         </div>
 
         <div className="w-full max-w-sm">
-          <h2 className="font-display text-[1.75rem] font-medium text-content leading-tight">
+          <h2 className="font-display text-[1.5rem] font-semibold text-content leading-tight tracking-[-0.02em]">
             {modo === "login" ? "Bienvenido de vuelta" : "Crea tu cuenta"}
           </h2>
           <p className="text-sm text-content-muted mt-1.5 mb-7">

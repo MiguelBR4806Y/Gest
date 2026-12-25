@@ -63,8 +63,9 @@ export default {
         ring: "rgb(var(--ring) / <alpha-value>)",
       },
       fontFamily: {
-        sans: ["Instrument Sans", "Inter", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
-        display: ["Fraunces", "Georgia", "Cambria", "serif"],
+        sans: ["IBM Plex Sans", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
+        display: ["IBM Plex Sans", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
+        mono: ["IBM Plex Mono", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
       },
       borderRadius: {
         md: "calc(0.625rem - 2px)",

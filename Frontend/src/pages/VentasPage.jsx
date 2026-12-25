@@ -463,7 +463,8 @@ export default function VentasPage() {
                   <tr>
                     <th className="th w-12">#</th>
                     <th className="th">Cliente</th>
-                    <th className="th hidden lg:table-cell">Productos</th>
+                    <th className="th hidden lg:table-cell">Vendedor</th>
+                    <th className="th hidden xl:table-cell">Productos</th>
                     <th className="th hidden sm:table-cell">Hora</th>
                     <th className="th hidden md:table-cell">Estado</th>
                     <th className="th text-right">Total</th>
@@ -480,7 +481,10 @@ export default function VentasPage() {
                         <td className={`td font-medium max-w-[10rem] truncate ${anulada ? "line-through" : ""}`}>
                           {v.cliente_nombre || "Consumidor final"}
                         </td>
-                        <td className="td hidden lg:table-cell text-content-muted text-xs max-w-[16rem] truncate">
+                        <td className="td hidden lg:table-cell text-content-muted text-xs max-w-[10rem] truncate">
+                          {v.vendedor_nombre || "—"}
+                        </td>
+                        <td className="td hidden xl:table-cell text-content-muted text-xs max-w-[16rem] truncate">
                           {v.productos || "—"}
                         </td>
                         <td className="td hidden sm:table-cell text-content-muted whitespace-nowrap">
@@ -749,7 +753,7 @@ export default function VentasPage() {
           )}
 
           {esEfectivo && (
-            <div className="mt-3 rounded-xl border border-border bg-surface-sunken p-3.5 space-y-2.5">
+            <div className="mt-3 rounded-lg border border-border bg-surface-sunken p-3.5 space-y-2.5">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Field
                   label="Efectivo recibido (C$)"
@@ -833,6 +837,10 @@ export default function VentasPage() {
               <div>
                 <dt className="text-content-muted text-xs">Cliente</dt>
                 <dd className="text-content mt-0.5">{detalle.cliente_nombre || "Consumidor final"}</dd>
+              </div>
+              <div>
+                <dt className="text-content-muted text-xs">Vendedor</dt>
+                <dd className="text-content mt-0.5">{detalle.vendedor_nombre || "—"}</dd>
               </div>
               <div>
                 <dt className="text-content-muted text-xs">Método de pago</dt>

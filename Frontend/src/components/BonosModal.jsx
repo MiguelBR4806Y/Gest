@@ -96,7 +96,7 @@ export default function BonosModal({ persona, open, onClose, onCambio }) {
       }
     >
       <div className="space-y-4">
-        <form onSubmit={agregar} className="rounded-xl border border-border p-3.5 space-y-3">
+        <form onSubmit={agregar} className="rounded-lg border border-border p-3.5 space-y-3">
           <div className="flex items-center gap-2 text-sm font-medium text-content">
             <Gift size={16} className="text-content-muted" aria-hidden="true" />
             Nuevo bono

@@ -158,6 +158,11 @@ def generar_pdf(
     ))
     cliente = escapar_xml(sanear_texto(venta.get("cliente_nombre"), 120) or "Consumidor final")
     elementos.append(Paragraph(f"<b>Cliente:</b> {cliente}", styles["Normal"]))
+    vendedor = sanear_texto(venta.get("vendedor_nombre"), 120)
+    if vendedor:
+        elementos.append(Paragraph(
+            f"<b>Atendido por:</b> {escapar_xml(vendedor)}", styles["Normal"]
+        ))
     elementos.append(Spacer(1, 0.3 * inch))
 
     cell_style = ParagraphStyle("CellStyle", parent=styles["Normal"], fontSize=8)
@@ -229,9 +234,11 @@ def _datos_venta(session, venta_id: int, usuario_id: int) -> tuple[dict, list[di
             SELECT v.id, v.total, v.fecha_hora, v.estado,
                    v.efectivo_recibido, v.vuelto,
                    c.nombre AS cliente_nombre, c.telefono AS cliente_telefono,
-                   c.email AS cliente_email
+                   c.email AS cliente_email,
+                   COALESCE(uv.nombre, uv.usuario) AS vendedor_nombre
             FROM ventas v
             LEFT JOIN clientes c ON v.cliente_id = c.id
+            LEFT JOIN usuarios uv ON v.vendedor_id = uv.id
             WHERE v.id = :vid AND v.usuario_id = :uid
         """),
         {"vid": venta_id, "uid": usuario_id},

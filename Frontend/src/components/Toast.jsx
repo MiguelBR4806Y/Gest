@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import { CheckCircle2, Info, TriangleAlert, X } from "lucide-react";
 
 import { useToast } from "../context/ToastContext";
@@ -26,7 +27,10 @@ const ESTILOS = {
 export default function Toast() {
   const { toasts, dismissToast } = useToast();
 
-  return (
+  // Se monta en `document.body`: #root tiene su propio contexto de apilamiento
+  // (z-index: 1), así que un toast dentro quedaba por debajo del modal y el
+  // desenfoque de su fondo lo hacía ver borroso.
+  return createPortal(
     <div
       className="fixed bottom-4 right-4 left-4 sm:left-auto z-[9999] flex flex-col gap-2 sm:max-w-sm pointer-events-none"
       role="region"
@@ -38,8 +42,8 @@ export default function Toast() {
           return (
             <div
               key={t.id}
-              className={`pointer-events-auto flex items-start gap-3 px-3.5 py-3 rounded-xl
-                          border shadow-md backdrop-blur-md bg-surface-card animate-slide-up ${clases}`}
+              className={`pointer-events-auto flex items-start gap-3 px-3.5 py-3 rounded-lg
+                          border shadow-md bg-surface-card animate-slide-up ${clases}`}
             >
               <Icon size={17} className="shrink-0 mt-0.5" aria-hidden="true" />
               <p className="text-sm flex-1 text-content break-words">{t.message}</p>
@@ -55,6 +59,7 @@ export default function Toast() {
           );
         })}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

@@ -354,7 +354,7 @@ export default function SettingsModal({ open, onClose, seccionInicial = "perfil"
             </button>
 
             {/* Correo */}
-            <section className="p-4 rounded-xl bg-surface-sunken border border-border">
+            <section className="p-4 rounded-lg bg-surface-sunken border border-border">
               <h4 className="text-sm font-semibold text-content flex items-center gap-2 mb-3">
                 <Mail size={15} className="text-brand-500 dark:text-brand-300" aria-hidden="true" />
                 Correo electrónico
@@ -406,7 +406,7 @@ export default function SettingsModal({ open, onClose, seccionInicial = "perfil"
             </section>
 
             {/* Contraseña */}
-            <section className="p-4 rounded-xl bg-surface-sunken border border-border">
+            <section className="p-4 rounded-lg bg-surface-sunken border border-border">
               <h4 className="text-sm font-semibold text-content flex items-center gap-2 mb-3">
                 <Lock size={15} className="text-brand-500 dark:text-brand-300" aria-hidden="true" />
                 Contraseña
@@ -471,7 +471,7 @@ export default function SettingsModal({ open, onClose, seccionInicial = "perfil"
             </section>
 
             {/* Zona de peligro */}
-            <section className="p-4 rounded-xl bg-red-500/5 border border-red-500/25">
+            <section className="p-4 rounded-lg bg-red-500/5 border border-red-500/25">
               <h4 className="text-sm font-semibold text-red-600 dark:text-red-400 flex items-center gap-2 mb-2">
                 <Trash2 size={15} aria-hidden="true" />
                 Zona de peligro

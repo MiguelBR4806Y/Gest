@@ -83,7 +83,7 @@ def listar_clientes(
         return [serializar(cliente, ultima) for cliente, ultima in filas]
 
 
-@router.post("/", dependencies=[Depends(requiere_admin)])
+@router.post("/", dependencies=[Depends(requiere_modulo("ventas"))])
 def crear_cliente(cliente: ClienteCrear, usuario_id: int = Depends(verificar_token)):
     with get_db() as session:
         c = Cliente(

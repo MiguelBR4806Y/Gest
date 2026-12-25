@@ -22,7 +22,7 @@ export function DesgloseNomina({ nomina, compacto = false }) {
   ];
 
   return (
-    <div className={compacto ? "" : "rounded-xl border border-border bg-surface-elevated/40 p-4"}>
+    <div className={compacto ? "" : "rounded-lg border border-border bg-surface-elevated/40 p-4"}>
       <dl className="space-y-1.5">
         {filas.map((f, i) => (
           <div key={`${f.etiqueta}-${i}`} className="flex items-baseline justify-between gap-4 text-sm">
@@ -185,7 +185,7 @@ export default function CalculadoraNomina({ open, onClose, salarioInicial = 0 })
         {resultado ? (
           <>
             <DesgloseNomina nomina={resultado} />
-            <div className="rounded-xl border border-border p-3 text-xs text-content-muted">
+            <div className="rounded-lg border border-border p-3 text-xs text-content-muted">
               <p className="font-medium text-content">Aguinaldo</p>
               <p className="mt-1">
                 Se provisiona {fmtMoney(resultado.aguinaldo_mensual_provisionado)} al mes
@@ -194,13 +194,13 @@ export default function CalculadoraNomina({ open, onClose, salarioInicial = 0 })
             </div>
           </>
         ) : (
-          <p className="rounded-xl border border-border bg-surface-elevated/40 p-4 text-sm text-content-muted">
+          <p className="rounded-lg border border-border bg-surface-elevated/40 p-4 text-sm text-content-muted">
             Escribe un salario y pulsa Calcular para ver INSS, IR y neto.
           </p>
         )}
 
         {tabla && (
-          <details className="rounded-xl border border-border p-3">
+          <details className="rounded-lg border border-border p-3">
             <summary className="cursor-pointer text-sm font-medium text-content">
               Tabla de IR aplicada
             </summary>

@@ -49,7 +49,7 @@ export function EmptyState({ icon: Icon, title, text, action }) {
   return (
     <div className="empty-state">
       {Icon && (
-        <div className="w-12 h-12 rounded-xl bg-surface-elevated flex items-center justify-center">
+        <div className="w-12 h-12 rounded-lg bg-surface-elevated flex items-center justify-center">
           <Icon size={22} className="text-content-subtle" aria-hidden="true" />
         </div>
       )}

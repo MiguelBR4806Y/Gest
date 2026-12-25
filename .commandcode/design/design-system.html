@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bravo's Gest — Design System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../Frontend/dist/assets/index-CH_rvgfX.css" />
+    <style>
+      .swatch { height: 72px; border-radius: 6px; border: 1px solid rgb(var(--border-default)); }
+      .grid-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 16px; }
+      .doc-section { border: 1px solid rgb(var(--border-default)); border-radius: 8px; background: rgb(var(--surface-card)); padding: 24px; margin-bottom: 24px; }
+      .doc-label { font-family: "IBM Plex Mono", monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: rgb(var(--on-subtle)); margin-bottom: 16px; }
+      .mono { font-family: "IBM Plex Mono", monospace; }
+    </style>
+  </head>
+  <body style="background: rgb(var(--surface)); padding: 32px 20px;">
+    <div style="max-width: 1040px; margin: 0 auto;">
+      <header style="margin-bottom: 32px;">
+        <p class="doc-label" style="margin-bottom: 4px;">Design system · Product</p>
+        <h1 style="font-size: 2rem; font-weight: 600; color: rgb(var(--on-surface)); margin: 0;">Bravo's Gest</h1>
+        <p style="color: rgb(var(--on-muted)); margin: 8px 0 0; font-size: 14px;">
+          Minimal sobrio · IBM Plex Sans · superficies neutras, bordes finos, profundidad plana.
+        </p>
+      </header>
+
+      <section class="doc-section">
+        <div class="doc-label">Color · superficies y texto (claro)</div>
+        <div class="grid-swatches">
+          <div><div class="swatch" style="background: rgb(var(--surface));"></div><p class="mono" style="font-size: 12px; margin: 6px 0 0;">--surface</p></div>
+          <div><div class="swatch" style="background: rgb(var(--surface-card));"></div><p class="mono" style="font-size: 12px; margin: 6px 0 0;">--surface-card</p></div>
+          <div><div class="swatch" style="background: rgb(var(--surface-elevated));"></div><p class="mono" style="font-size: 12px; margin: 6px 0 0;">--surface-elevated</p></div>
+          <div><div class="swatch" style="background: rgb(var(--surface-sunken));"></div><p class="mono" style="font-size: 12px; margin: 6px 0 0;">--surface-sunken</p></div>
+          <div><div class="swatch" style="background: rgb(var(--on-surface));"></div><p class="mono" style="font-size: 12px; margin: 6px 0 0;">--on-surface</p></div>
+          <div><div class="swatch" style="background: rgb(var(--on-muted));"></div><p class="mono" style="font-size: 12px; margin: 6px 0 0;">--on-muted</p></div>
+          <div><div class="swatch" style="background: rgb(var(--on-subtle));"></div><p class="mono" style="font-size: 12px; margin: 6px 0 0;">--on-subtle</p></div>
+          <div><div class="swatch" style="background: rgb(var(--border-default));"></div><p class="mono" style="font-size: 12px; margin: 6px 0 0;">--border-default</p></div>
+        </div>
+      </section>
+
+      <section class="doc-section">
+        <div class="doc-label">Color · acento y estados</div>
+        <div class="grid-swatches">
+          <div><div class="swatch" style="background: rgb(var(--brand-500));"></div><p class="mono" style="font-size: 12px; margin: 6px 0 0;">--brand-500</p></div>
+          <div><div class="swatch" style="background: rgb(var(--brand-600));"></div><p class="mono" style="font-size: 12px; margin: 6px 0 0;">--brand-600</p></div>
+          <div><div class="swatch" style="background: rgb(var(--brand-700));"></div><p class="mono" style="font-size: 12px; margin: 6px 0 0;">--brand-700</p></div>
+          <div><div class="swatch" style="background: rgb(var(--secondary-500));"></div><p class="mono" style="font-size: 12px; margin: 6px 0 0;">--secondary-500</p></div>
+          <div><div class="swatch" style="background: rgb(var(--accent-500));"></div><p class="mono" style="font-size: 12px; margin: 6px 0 0;">--accent-500</p></div>
+          <div><div class="swatch" style="background: rgb(185 28 28);"></div><p class="mono" style="font-size: 12px; margin: 6px 0 0;">red-700</p></div>
+        </div>
+      </section>
+
+      <section class="doc-section">
+        <div class="doc-label">Tipografía · IBM Plex Sans</div>
+        <div style="display: grid; gap: 18px;">
+          <div>
+            <p class="mono doc-label" style="margin-bottom: 4px;">Page title · 1.5rem / 600</p>
+            <p style="font-size: 1.5rem; font-weight: 600; letter-spacing: -0.02em; color: rgb(var(--on-surface)); margin: 0;">Inventario</p>
+          </div>
+          <div>
+            <p class="mono doc-label" style="margin-bottom: 4px;">Metric · 1.5rem / 600 / tabular</p>
+            <p class="metric-value" style="margin: 0;">C$ 124,560.00</p>
+          </div>
+          <div>
+            <p class="mono doc-label" style="margin-bottom: 4px;">Body · 0.875rem / 400</p>
+            <p style="font-size: 0.875rem; color: rgb(var(--on-surface)); margin: 0; max-width: 65ch;">
+              Control de productos y existencias. Los precios se calculan con precisión decimal y el stock se descuenta en una transacción.
+            </p>
+          </div>
+          <div>
+            <p class="mono doc-label" style="margin-bottom: 4px;">Label · 0.8125rem / 500 · Hint · 0.75rem</p>
+            <span class="label">Nombre del producto</span>
+            <span class="field-hint">Aparece en el catálogo y en la factura.</span>
+          </div>
+          <div>
+            <p class="mono doc-label" style="margin-bottom: 4px;">Mono · IBM Plex Mono</p>
+            <span class="mono" style="font-size: 13px; color: rgb(var(--on-muted));">ANA.PEREZ · 1234567890123</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="doc-section">
+        <div class="doc-label">Botones</div>
+        <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center;">
+          <button class="btn-primary">Crear vendedor</button>
+          <button class="btn-secondary">Cancelar</button>
+          <button class="btn-ghost">Ver detalle</button>
+          <button class="btn-danger">Eliminar</button>
+          <button class="btn-primary" disabled>Deshabilitado</button>
+        </div>
+      </section>
+
+      <section class="doc-section">
+        <div class="doc-label">Formularios y estados</div>
+        <div style="max-width: 320px; display: grid; gap: 14px;">
+          <div>
+            <label class="label" for="ds-user">Usuario</label>
+            <input id="ds-user" class="input" value="ana.perez" />
+            <p class="field-hint">Letras, números, punto, guion y guion bajo.</p>
+          </div>
+          <div>
+            <label class="label" for="ds-pass">Contraseña</label>
+            <input id="ds-pass" class="input input-error" value="1234" />
+            <p class="field-error">La contraseña debe tener al menos 8 caracteres.</p>
+          </div>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px;">
+          <span class="badge-green">Activo</span>
+          <span class="badge-yellow">Stock bajo</span>
+          <span class="badge-red">Anulada</span>
+          <span class="badge-blue">Crédito</span>
+          <span class="badge-neutral">Neutral</span>
+        </div>
+      </section>
+
+      <section class="doc-section">
+        <div class="doc-label">Superficies · card, tabla</div>
+        <div class="card p-5" style="max-width: 420px; margin-bottom: 16px;">
+          <p style="margin: 0; font-size: 14px; font-weight: 600; color: rgb(var(--on-surface));">Ventas del día</p>
+          <p style="margin: 4px 0 0; font-size: 13px; color: rgb(var(--on-muted));">12 operaciones · ticket promedio C$ 420.50</p>
+        </div>
+        <div class="card overflow-hidden">
+          <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+              <tr>
+                <th class="th">Producto</th>
+                <th class="th">Stock</th>
+                <th class="th" style="text-align: right;">Precio</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="table-row"><td class="td">Camisa polo</td><td class="td tabular">14</td><td class="td tabular" style="text-align: right;">C$ 250.00</td></tr>
+              <tr class="table-row"><td class="td">Gorra</td><td class="td tabular">3</td><td class="td tabular" style="text-align: right;">C$ 120.00</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer style="text-align: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: rgb(var(--on-subtle)); padding-top: 12px;">
+        BRAVO'S GEST · DESIGN SYSTEM
+      </footer>
+    </div>
+  </body>
+</html>

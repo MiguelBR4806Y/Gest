@@ -373,7 +373,7 @@ export default function EtiquetasPage() {
                 <p className="text-3xl font-bold text-content tabular">{totalEtiquetas}</p>
                 <p className="text-xs text-content-subtle">etiquetas en {hojas} hoja(s)</p>
               </div>
-              <div className="w-11 h-11 rounded-xl bg-brand-500/10 flex items-center justify-center">
+              <div className="w-11 h-11 rounded-lg bg-brand-500/10 flex items-center justify-center">
                 <Barcode size={20} className="text-brand-600 dark:text-brand-300" aria-hidden="true" />
               </div>
             </div>

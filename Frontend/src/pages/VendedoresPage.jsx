@@ -22,6 +22,65 @@ const MODULOS = [
   { id: "rrhh", label: "RRHH" },
 ];
 
+// Mismas reglas que el backend (Backend/security.py y credenciales.py).
+const USUARIO_VALIDO = /^[A-Za-z0-9._-]{3,64}$/;
+const CONTRASENAS_DEBILES = new Set([
+  "12345678", "123456789", "password", "contrasena", "contraseña",
+  "qwertyui", "11111111", "00000000", "abcdefgh", "iloveyou",
+  "changeme", "bravogest",
+]);
+
+function validarPassword(password) {
+  if (!password) return "La contraseña es obligatoria";
+  if (password.length < 8) return "La contraseña debe tener al menos 8 caracteres";
+  if (new TextEncoder().encode(password).length > 72) {
+    return "La contraseña no puede superar los 72 bytes";
+  }
+  if (CONTRASENAS_DEBILES.has(password.toLowerCase())) {
+    return "Esa contraseña es demasiado común, elige otra";
+  }
+  if (!/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) {
+    return "La contraseña debe combinar letras y números";
+  }
+  return "";
+}
+
+function validarFormulario(form, editando) {
+  const errores = {};
+
+  if (!form.nombre.trim()) errores.nombre = "El nombre es obligatorio";
+
+  if (form.puesto.length > 80) errores.puesto = "Máximo 80 caracteres";
+
+  if (form.salario !== "" && (Number.isNaN(Number(form.salario)) || Number(form.salario) < 0)) {
+    errores.salario = "Ingresa un salario válido (0 o más)";
+  }
+
+  if (
+    form.comision_pct !== "" &&
+    (Number.isNaN(Number(form.comision_pct)) ||
+      Number(form.comision_pct) < 0 ||
+      Number(form.comision_pct) > 100)
+  ) {
+    errores.comision_pct = "La comisión debe estar entre 0 y 100";
+  }
+
+  if (form.modulos.length === 0) errores.modulos = "Selecciona al menos un módulo";
+
+  const usuario = form.usuario.trim();
+  if (!usuario) errores.usuario = "El usuario es obligatorio";
+  else if (!USUARIO_VALIDO.test(usuario)) {
+    errores.usuario = "Solo letras, números, punto, guion y guion bajo (3 a 64 caracteres)";
+  }
+
+  if (!editando || form.password) {
+    const problema = validarPassword(form.password);
+    if (problema) errores.password = problema;
+  }
+
+  return errores;
+}
+
 export default function VendedoresPage() {
   const { toast } = useToast();
   const { user } = useAuth();
@@ -33,6 +92,7 @@ export default function VendedoresPage() {
   const [guardando, setGuardando] = useState(false);
   const [credenciales, setCredenciales] = useState(null);
   const [aEliminar, setAEliminar] = useState(null);
+  const [errores, setErrores] = useState({});
 
   const cargar = useCallback(async () => {
     setCargando(true);
@@ -60,7 +120,13 @@ export default function VendedoresPage() {
   function abrirNuevo() {
     setForm(VACIO);
     setEditando(null);
+    setErrores({});
     setAbierta(true);
+  }
+
+  function setCampo(campo, valor) {
+    setForm((f) => ({ ...f, [campo]: valor }));
+    setErrores((er) => (er[campo] ? { ...er, [campo]: undefined } : er));
   }
 
   function abrirEdicion(v) {
@@ -75,12 +141,18 @@ export default function VendedoresPage() {
       modulos: v.modulos?.length ? v.modulos : ["ventas"],
     });
     setEditando(v);
+    setErrores({});
     setAbierta(true);
   }
 
   async function guardar(e) {
     e?.preventDefault();
-    if (!form.nombre.trim()) return;
+    const problemas = validarFormulario(form, editando);
+    setErrores(problemas);
+    if (Object.keys(problemas).length > 0) {
+      toast(Object.values(problemas)[0], "error");
+      return;
+    }
     setGuardando(true);
     try {
       if (editando) {
@@ -97,6 +169,7 @@ export default function VendedoresPage() {
         }
         if (form.password) cuerpo.password = form.password;
         const actualizado = await api.put(`/vendedores/${editando.id}`, cuerpo);
+        setErrores({});
         setAbierta(false);
         toast("Vendedor actualizado");
         if (actualizado?.password) {
@@ -114,6 +187,7 @@ export default function VendedoresPage() {
         if (form.usuario.trim()) cuerpo.usuario = form.usuario.trim();
         if (form.password) cuerpo.password = form.password;
         const creado = await api.post("/vendedores/", cuerpo);
+        setErrores({});
         setAbierta(false);
         setCredenciales({ usuario: creado.usuario, password: creado.password });
         toast("Vendedor creado con sus credenciales");
@@ -273,44 +347,52 @@ export default function VendedoresPage() {
             <button type="button" className="btn-secondary" onClick={() => setAbierta(false)}>
               Cancelar
             </button>
-            <Button onClick={guardar} loading={guardando} disabled={!form.nombre.trim()}>
-              {editando ? "Guardar cambios" : "Crear y generar credenciales"}
+            <Button onClick={guardar} loading={guardando}>
+              {editando ? "Guardar cambios" : "Crear vendedor"}
             </Button>
           </>
         }
       >
-        <form onSubmit={guardar} className="space-y-4">
-          <Field label="Nombre" required hint="Se usa para generar el usuario si lo dejas vacío">
+        <form onSubmit={guardar} noValidate className="space-y-4">
+          <Field label="Nombre" required error={errores.nombre}>
             <Input
               value={form.nombre}
-              onChange={(e) => setForm((f) => ({ ...f, nombre: e.target.value }))}
+              onChange={(e) => setCampo("nombre", e.target.value)}
               placeholder="Ana Pérez"
+              error={errores.nombre}
               autoFocus
             />
           </Field>
-          <Field label="Puesto" hint="Aparece en Empleados. Por defecto: Vendedor">
+          <Field label="Puesto" hint="Aparece en Empleados. Por defecto: Vendedor" error={errores.puesto}>
             <Input
               value={form.puesto}
-              onChange={(e) => setForm((f) => ({ ...f, puesto: e.target.value }))}
+              onChange={(e) => setCampo("puesto", e.target.value)}
               placeholder="Vendedor"
               maxLength={80}
+              error={errores.puesto}
             />
           </Field>
-          <Field label="Salario bruto mensual (C$)" hint="Opcional. Se usa para la planilla en Empleados.">
+          <Field
+            label="Salario bruto mensual (C$)"
+            hint="Opcional. Se usa para la planilla en Empleados."
+            error={errores.salario}
+          >
             <Input
               type="number"
               min="0"
               step="0.01"
               value={form.salario}
-              onChange={(e) => setForm((f) => ({ ...f, salario: e.target.value }))}
+              onChange={(e) => setCampo("salario", e.target.value)}
               placeholder="12000"
               inputMode="decimal"
+              error={errores.salario}
             />
           </Field>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Field
               label="Comisión (%)"
               hint="Porcentaje sobre sus propias ventas del mes."
+              error={errores.comision_pct}
             >
               <Input
                 type="number"
@@ -318,20 +400,21 @@ export default function VendedoresPage() {
                 max="100"
                 step="0.01"
                 value={form.comision_pct}
-                onChange={(e) => setForm((f) => ({ ...f, comision_pct: e.target.value }))}
+                onChange={(e) => setCampo("comision_pct", e.target.value)}
                 placeholder="0"
                 inputMode="decimal"
+                error={errores.comision_pct}
               />
             </Field>
             <Field label="Fecha de ingreso" hint="Base para calcular vacaciones.">
               <Input
                 type="date"
                 value={form.fecha_ingreso}
-                onChange={(e) => setForm((f) => ({ ...f, fecha_ingreso: e.target.value }))}
+                onChange={(e) => setCampo("fecha_ingreso", e.target.value)}
               />
             </Field>
           </div>
-          <Field label="Módulos" hint="Qué puede usar esta cuenta al iniciar sesión.">
+          <Field label="Módulos" required hint="Qué puede usar esta cuenta al iniciar sesión." error={errores.modulos}>
             <div className="flex flex-wrap gap-1.5">
               {MODULOS.map((m) => {
                 const activo = form.modulos.includes(m.id);
@@ -340,14 +423,14 @@ export default function VendedoresPage() {
                     key={m.id}
                     type="button"
                     aria-pressed={activo}
-                    onClick={() =>
-                      setForm((f) => ({
-                        ...f,
-                        modulos: activo
-                          ? f.modulos.filter((x) => x !== m.id)
-                          : [...f.modulos, m.id],
-                      }))
-                    }
+                    onClick={() => {
+                      setCampo(
+                        "modulos",
+                        activo
+                          ? form.modulos.filter((x) => x !== m.id)
+                          : [...form.modulos, m.id]
+                      );
+                    }}
                     className={`badge cursor-pointer transition-colors ${
                       activo ? "badge-green" : "badge-neutral opacity-60"
                     }`}
@@ -358,28 +441,37 @@ export default function VendedoresPage() {
               })}
             </div>
           </Field>
-          <Field label="Usuario" hint="Letras, números, punto, guion y guion bajo">
+          <Field
+            label="Usuario"
+            required
+            hint="Letras, números, punto, guion y guion bajo (3 a 64 caracteres)."
+            error={errores.usuario}
+          >
             <Input
               value={form.usuario}
-              onChange={(e) => setForm((f) => ({ ...f, usuario: e.target.value }))}
+              onChange={(e) => setCampo("usuario", e.target.value)}
               placeholder={editando?.usuario || "ana.perez"}
               autoComplete="off"
+              error={errores.usuario}
             />
           </Field>
           <Field
             label="Contraseña"
+            required={!editando}
             hint={
               editando
-                ? "Déjala vacía para conservar la actual"
-                : "Déjala vacía para generar una segura automáticamente"
+                ? "Déjala vacía para conservar la actual. Si la cambias: mínimo 8 caracteres, letras y números."
+                : "Mínimo 8 caracteres, con letras y números."
             }
+            error={errores.password}
           >
             <Input
               type="text"
               value={form.password}
-              onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
+              onChange={(e) => setCampo("password", e.target.value)}
               placeholder="••••••••••••"
               autoComplete="new-password"
+              error={errores.password}
             />
           </Field>
           {!editando && (

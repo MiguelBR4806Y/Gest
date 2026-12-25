@@ -17,7 +17,9 @@ const VACIO = { nombre: "", telefono: "", email: "", credito_limite: 0 };
 
 export default function ClientesPage() {
   const { toast } = useToast();
-  const { esAdmin } = useAuth();
+  const { esAdmin, puede } = useAuth();
+  // El vendedor registra clientes al momento de cobrar, pero no los edita.
+  const puedeCrear = esAdmin || puede("ventas");
 
   const [clientes, setClientes] = useState([]);
   const [cargando, setCargando] = useState(true);
@@ -174,7 +176,7 @@ export default function ClientesPage() {
           <h1>Clientes</h1>
           <p>{clientes.length} registrados</p>
         </div>
-        <Button icon={Plus} onClick={abrirNuevo} disabled={!esAdmin}>
+        <Button icon={Plus} onClick={abrirNuevo} disabled={!puedeCrear}>
           Agregar cliente
         </Button>
       </div>
@@ -226,7 +228,7 @@ export default function ClientesPage() {
                   : "Prueba con otro término de búsqueda."
               }
               action={
-                clientes.length === 0 && esAdmin && (
+                clientes.length === 0 && puedeCrear && (
                   <Button size="sm" icon={Plus} onClick={abrirNuevo}>
                     Agregar cliente
                   </Button>

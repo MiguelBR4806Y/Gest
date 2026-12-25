@@ -115,7 +115,7 @@ export default function DashboardPage() {
                 timeZone: user?.zona_horaria || "America/Managua",
               })}
             </p>
-            <h1 className="font-display text-[1.9rem] xl:text-[2.15rem] font-medium text-content mt-1">
+            <h1 className="font-display text-[1.6rem] xl:text-[1.8rem] font-semibold text-content mt-1">
               Hola, {user?.usuario}
             </h1>
             <p className="text-sm text-content-muted mt-1">

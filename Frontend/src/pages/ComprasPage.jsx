@@ -290,7 +290,7 @@ export default function ComprasPage() {
               return (
                 <div
                   key={indice}
-                  className="rounded-xl border border-border/70 bg-surface-elevated/40 p-3 space-y-2"
+                  className="rounded-lg border border-border/70 bg-surface-elevated/40 p-3 space-y-2"
                 >
                   <div className="flex items-start gap-2">
                     <div className="flex-1 min-w-0">
@@ -357,7 +357,7 @@ export default function ComprasPage() {
             />
           </Field>
 
-          <div className="flex items-center justify-between rounded-xl bg-surface-elevated px-4 py-3">
+          <div className="flex items-center justify-between rounded-lg bg-surface-elevated px-4 py-3">
             <span className="text-sm text-content-muted">Total de la compra</span>
             <span className="text-lg font-semibold tabular">{fmtMoney(totalBorrador)}</span>
           </div>

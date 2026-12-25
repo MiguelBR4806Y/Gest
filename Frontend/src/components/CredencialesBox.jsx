@@ -22,7 +22,7 @@ export default function CredencialesBox({ usuario, password, titulo = "Credencia
   ];
 
   return (
-    <div className="rounded-xl border border-brand-500/30 bg-brand-500/5 p-4 space-y-2">
+    <div className="rounded-lg border border-brand-500/30 bg-brand-500/5 p-4 space-y-2">
       <p className="text-xs font-semibold text-brand-700 dark:text-brand-300">
         {titulo}
       </p>
