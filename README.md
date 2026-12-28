@@ -8,7 +8,7 @@ La prioridad de la versión 1.4 es que **lo que entra y lo que sale cuadre**: et
 
 - **Backend**: Python 3.11+ · FastAPI · PostgreSQL · SQLAlchemy
 - **Frontend**: React 19 + Vite 8 + Tailwind CSS 3 + react-router-dom v7 + lucide-react
-- **IA**: **Gesti** — asistente con Groq (Llama 3.3 70B), OpenAI u Ollama
+- **IA**: **Gesti** — asistente con Groq (Llama 3.3 70B), AI/ML API (Qwen3.7 Max), OpenAI u Ollama
 - **Pruebas**: pytest contra PostgreSQL real (291 pruebas)
 
 ---
@@ -610,7 +610,7 @@ Chat con historial persistente, análisis del día y proyecciones. El contexto v
 | `PUBLIC_BASE_URL` | `FRONTEND_URL` | Base de los enlaces de descarga de facturas compartidas |
 | `GOOGLE_CLIENT_ID` | — | Google OAuth |
 | `SMTP_*` | — | Códigos de verificación |
-| `NICAGEST_IA_MODO` | — | `groq`, `openai` u `ollama` |
+| `NICAGEST_IA_MODO` | — | `groq`, `aimlapi`, `openai` u `ollama` |
 | `TEST_DATABASE_URL` | `.../nicagest_test` | Base usada por pytest |
 | `LOG_RESET_LINK` | `0` | `1` registra el enlace de recuperación en el log (solo desarrollo) |
 
@@ -647,7 +647,7 @@ Gest/
 │   ├── tiempo.py                   ← Rangos de día por zona horaria (DST)
 │   ├── auditoria.py                ← Registro de eventos
 │   ├── security.py                 ← Rate limiting, subidas, saneado
-│   ├── ai/ia_service.py            ← Gesti (Groq / OpenAI / Ollama)
+│   ├── ai/ia_service.py            ← Gesti (Groq / AI/ML API / OpenAI / Ollama)
 │   ├── db/
 │   │   ├── database.py             ← Engine, sesión y migraciones idempotentes
 │   │   └── models.py               ← ORM: NUMERIC, estado, eventos, índices

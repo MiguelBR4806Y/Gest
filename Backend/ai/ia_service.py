@@ -1,4 +1,4 @@
-"""Cliente de los proveedores de IA (Groq, OpenAI, Ollama) para Gesti.
+"""Cliente de los proveedores de IA (Groq, AI/ML API, OpenAI, Ollama) para Gesti.
 
 Los errores se registran en el servidor y se devuelve siempre un mensaje
 genérico en español: nunca se expone el texto crudo de la excepción al cliente.
@@ -19,6 +19,12 @@ MODO = os.getenv("NICAGEST_IA_MODO", "groq")
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
 GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
+
+# AI/ML API es compatible con OpenAI: mismo formato de chat/completions,
+# solo cambia la URL base y la clave.
+AIMLAPI_API_KEY = os.getenv("AIMLAPI_API_KEY", "")
+AIMLAPI_MODEL = os.getenv("AIMLAPI_MODEL", "alibaba/qwen3.7-max")
+AIMLAPI_URL = "https://api.aimlapi.com/v1/chat/completions"
 
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
 OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o")
@@ -172,6 +178,10 @@ async def _generar(system: str, user: str, max_tokens: int) -> str:
     if MODO == "groq":
         return await _llamar_openai_compatible(
             GROQ_URL, GROQ_API_KEY, GROQ_MODEL, system, user, max_tokens
+        )
+    if MODO == "aimlapi":
+        return await _llamar_openai_compatible(
+            AIMLAPI_URL, AIMLAPI_API_KEY, AIMLAPI_MODEL, system, user, max_tokens
         )
     if MODO == "openai":
         return await _llamar_openai_compatible(
